@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Geotag Studio - Connect Excel Rows to Photos (GPS GENERATOR 2.0)</title>
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.78);
+            --bg-card-border: rgba(255, 255, 255, 0.08);
+            --bg-card-hover: rgba(26, 36, 56, 0.85);
+            --bg-input: #111827;
+            --input-border: #1f293d;
+            --input-focus: #10b981;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-amber: #f59e0b;
+            --accent-rose: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 88% 85%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 0 16px 40px 16px;
+        }
+
+        /* Top Header */
+        header {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 24px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--bg-card-border);
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .brand-text h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 40%, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Nav Tabs Switcher */
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(17, 24, 39, 0.9);
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-tab {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #34d399;
+            box-shadow: 0 2px 14px rgba(16, 185, 129, 0.25);
+        }
+
+        .tab-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #ffffff;
+            border-radius: 999px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .badge-pro {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-emerald);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        /* App Container */
+        .app-container {
+            width: 100%;
+            max-width: 1320px;
+            margin: 24px auto 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Top Feature Highlight Banner */
+        .feature-banner {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.08));
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 16px;
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .feature-banner-text {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .feature-banner-icon {
+            font-size: 28px;
+        }
+
+        .feature-banner-text h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 3px;
+        }
+
+        .feature-banner-text p {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .feature-banner-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-template {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(16, 185, 129, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-template:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 18px rgba(16, 185, 129, 0.45);
+        }
+
+        .btn-demo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-demo:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* 2-Column Grid for Uploads */
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Glassmorphic Panel */
+        .panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title span {
+            font-size: 20px;
+        }
+
+        .panel-title h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .panel-badge {
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .panel-badge.ready {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #34d399;
+        }
+
+        /* Dropzones */
+        .upload-dropzone {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 28px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: rgba(17, 24, 39, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .upload-dropzone:hover,
+        .upload-dropzone.dragover {
+            border-color: var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .upload-dropzone.has-file {
+            border-color: var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.06);
+        }
+
+        .dropzone-icon {
+            font-size: 38px;
+            line-height: 1;
+        }
+
+        .dropzone-text {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .dropzone-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            max-width: 320px;
+            line-height: 1.4;
+        }
+
+        /* Status summary box for Excel */
+        .status-box {
+            display: none;
+            margin-top: 14px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 12px;
+            padding: 12px 16px;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .status-box.active {
+            display: flex;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+        }
+
+        .status-label {
+            color: var(--text-muted);
+        }
+
+        .status-value {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .status-value.highlight {
+            color: #34d399;
+        }
+
+        /* Column mapping container */
+        .mapping-box {
+            margin-top: 10px;
+            display: none;
+            background: #0d1527;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px 14px;
+            gap: 10px;
+            flex-direction: column;
+        }
+
+        .mapping-box.active {
+            display: flex;
+        }
+
+        .mapping-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #34d399;
+        }
+
+        .mapping-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 8px;
+        }
+
+        .mapping-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mapping-field label {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .mapping-field select {
+            background: #111827;
+            border: 1px solid var(--input-border);
+            color: var(--text-main);
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 11px;
+            outline: none;
+        }
+
+        /* Pairing Options Bar */
+        .pairing-options {
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 12.5px;
+            flex-wrap: wrap;
+        }
+
+        .pairing-strategy {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .strategy-radio {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .strategy-radio input[type="radio"] {
+            accent-color: var(--accent-emerald);
+            cursor: pointer;
+        }
+
+        .strategy-radio.active {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        /* Button Secondary */
+        .btn-text {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+
+        .btn-text:hover {
+            color: var(--accent-cyan);
+        }
+
+        .btn-text.danger:hover {
+            color: var(--accent-rose);
+        }
+
+        /* Table & Connection Overview Section */
+        .paired-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .stat-card {
+            background: rgba(17, 24, 39, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-value.ready {
+            color: #34d399;
+        }
+
+        .stat-value.warning {
+            color: var(--accent-amber);
+        }
+
+        /* Paired Table Container */
+        .table-wrapper {
+            background: rgba(17, 24, 39, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-toolbar {
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .table-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-scroll {
+            max-height: 480px;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+
+        .table-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+
+        table.paired-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            text-align: left;
+            min-width: 900px;
+        }
+
+        table.paired-table th {
+            background: #0f172a;
+            color: var(--text-muted);
+            font-weight: 700;
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        table.paired-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle;
+            color: var(--text-main);
+        }
+
+        table.paired-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .sr-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34d399;
+            font-weight: 800;
+            font-size: 13px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .photo-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 180px;
+        }
+
+        .cell-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .cell-empty-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--text-dim);
+            flex-shrink: 0;
+        }
+
+        .cell-photo-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .cell-photo-name {
+            font-weight: 600;
+            font-size: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+
+        .cell-photo-res {
+            font-size: 10.5px;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+
+        .badge-status.connected {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-status.missing {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .address-cell {
+            max-width: 280px;
+            font-size: 11.5px;
+            line-height: 1.4;
+            color: var(--text-muted);
+            white-space: pre-line;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .actions-cell {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-row-action {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-row-action:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--text-main);
+        }
+
+        .btn-row-action:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Primary Generate Button Bar */
+        .generate-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 18px;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .generate-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .generate-info h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .generate-info p {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .btn-generate-main {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-generate-main:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(16, 185, 129, 0.5);
+            background: linear-gradient(135deg, #059669, #0891b2);
+        }
+
+        .btn-generate-main:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            background: rgba(17, 24, 39, 0.85);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 14px;
+            padding: 16px 20px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #10b981, #06b6d4);
+            border-radius: 999px;
+            transition: width 0.2s ease;
+        }
+
+        /* Output Gallery */
+        .output-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .gallery-toolbar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(17, 24, 39, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 14px 20px;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .gallery-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gallery-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-download-action {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-zip {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            box-shadow: 0 2px 14px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-zip:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.45);
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #06b6d4, #0284c7);
+            color: #ffffff;
+            box-shadow: 0 2px 14px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-pdf:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.45);
+        }
+
+        .btn-excel-out {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-main);
+        }
+
+        .btn-excel-out:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: rgba(17, 24, 39, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.25s ease;
+        }
+
+        .result-card:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .result-img-box {
+            position: relative;
+            width: 100%;
+            background: #000;
+            aspect-ratio: 4/3;
+            overflow: hidden;
+        }
+
+        .result-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .result-sr-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            backdrop-filter: blur(8px);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .result-dim-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.75);
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            backdrop-filter: blur(8px);
+        }
+
+        .result-body {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .result-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .result-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .result-address {
+            font-size: 11px;
+            color: var(--text-dim);
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .btn-card-download {
+            margin-top: auto;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-card-download:hover {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: var(--accent-emerald);
+            color: #34d399;
+        }
+
+        /* Empty State */
+        .empty-gallery {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 48px 24px;
+            background: rgba(17, 24, 39, 0.4);
+            border: 2px dashed rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 14px;
+            opacity: 0.8;
+        }
+
+        .empty-gallery h4 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .empty-gallery p {
+            font-size: 13px;
+            color: var(--text-muted);
+            max-width: 420px;
+            line-height: 1.5;
+        }
+
+        /* Row Edit Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #0f172a;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .modal-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .modal-field label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .modal-field input,
+        .modal-field textarea,
+        .modal-field select {
+            background: #1e293b;
+            border: 1px solid var(--input-border);
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            outline: none;
+            width: 100%;
+        }
+
+        .modal-field input:focus,
+        .modal-field textarea:focus {
+            border-color: var(--accent-emerald);
+        }
+
+        .modal-footer {
+            padding: 14px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background: rgba(17, 24, 39, 0.5);
+        }
+
+        /* Off-Screen Native Staging Container */
+        #stage-container {
+            position: fixed;
+            left: -9999px;
+            top: -9999px;
+            width: auto;
+            height: auto;
+            z-index: -999;
+            opacity: 1;
+            pointer-events: none;
+        }
+
+        #inmain {
+            border: 2px solid #000;
+            position: relative;
+            background-color: #000;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #mainimg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        #im {
+            position: absolute;
+            bottom: 8px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 8px;
+            box-sizing: border-box;
+            z-index: 5;
+        }
+
+        #map {
+            height: 26px;
+            background-color: rgba(0, 0, 0, 0.70);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 2px 8px;
+            gap: 6px;
+            border-radius: 4px;
+            align-self: flex-end;
+            margin-right: 4px;
+            margin-bottom: 5px;
+        }
+
+        #kunal {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #kimg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 2px;
+        }
+
+        #map :last-child {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        #content {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            align-items: stretch;
+            box-sizing: border-box;
+        }
+
+        #gimg {
+            height: 80px;
+            width: 80px;
+            min-width: 80px;
+            background-image: url("https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/BlueMarble_ShadedRelief_Bathymetry/default//500m/2/1/2.jpeg");
+            background-position: center;
+            background-size: cover;
+            border-radius: 6px;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: flex-end;
+            padding: 5px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        #cont {
+            min-height: 80px;
+            flex: 1;
+            background-color: rgba(0, 0, 0, 0.70);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 6px 8px;
+            border-radius: 6px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        #cont .address {
+            font-size: 11px;
+            line-height: 14px;
+            margin-bottom: 3px;
+            word-break: break-word;
+        }
+
+        #cont .meta-info {
+            font-size: 10px;
+            line-height: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 960px) {
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            header {
+                padding: 16px 4px;
+                gap: 12px;
+            }
+            .brand-text h1 {
+                font-size: 19px;
+            }
+            .nav-tabs {
+                width: 100%;
+                justify-content: center;
+            }
+            .nav-tab {
+                flex: 1;
+                justify-content: center;
+                padding: 8px 10px;
+                font-size: 11.5px;
+            }
+            .stats-summary {
+                grid-template-columns: 1fr;
+            }
+            .generate-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-generate-main {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Header -->
+    <header>
+        <div class="brand">
+            <div class="brand-icon">📊</div>
+            <div class="brand-text">
+                <h1>GPS GENERATOR 2.0</h1>
+                <p>Excel to Geotag Studio • Connect 25 Rows with 25 Photos</p>
+            </div>
+        </div>
+
+        <!-- Navigation Switcher -->
+        <nav class="nav-tabs">
+            <a href="index.html" class="nav-tab">
+                <span>📷</span>
+                <span>Single Photo</span>
+            </a>
+            <a href="batch.html" class="nav-tab">
+                <span>⚡</span>
+                <span>Batch Mode</span>
+                <span class="tab-badge">Multi</span>
+            </a>
+            <a href="excel.html" class="nav-tab active">
+                <span>📊</span>
+                <span>Excel Mode</span>
+                <span class="tab-badge">25 Rows + Img</span>
+            </a>
+        </nav>
+
+        <div class="badge-pro">
+            <div class="badge-dot"></div>
+            <span>Excel Connector</span>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="app-container">
+
+        <!-- Top Feature Action Banner -->
+        <div class="feature-banner">
+            <div class="feature-banner-text">
+                <div class="feature-banner-icon">📑</div>
+                <div>
+                    <h4>Direct Excel to 25 Photos Auto-Connector</h4>
+                    <p>Upload your Excel sheet (Sr No, Time with AM/PM, Date, Lat, Long, Address) and drop 25 photos. Row 1 connects with Photo 1 automatically!</p>
+                </div>
+            </div>
+            <div class="feature-banner-actions">
+                <button type="button" class="btn-template" onclick="downloadSampleTemplate()">
+                    <span>📥</span> Download Sample Excel (25 Rows)
+                </button>
+                <button type="button" class="btn-demo" onclick="loadDemoData()">
+                    <span>✨</span> Load Demo 25 Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 1 & Step 2 Grid -->
+        <div class="upload-grid">
+
+            <!-- Step 1: Excel Dropzone Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>📊</span>
+                        <h3>Step 1: Excel / CSV Data</h3>
+                    </div>
+                    <div class="panel-badge" id="excel-status-badge">Awaiting File</div>
+                </div>
+
+                <div class="upload-dropzone" id="excel-dropzone" onclick="document.getElementById('excel-file-input').click()">
+                    <div class="dropzone-icon">📗</div>
+                    <div class="dropzone-text" id="excel-drop-text">Click or Drag & Drop Excel File (.xlsx, .xls, .csv)</div>
+                    <div class="dropzone-hint">Contains columns: Sr No, Time (AM/PM), Date, Lat, Long, Geotag Address</div>
+                </div>
+                <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" style="display:none;">
+
+                <!-- Status / Loaded Summary Box -->
+                <div class="status-box" id="excel-summary-box">
+                    <div class="status-row">
+                        <span class="status-label">Loaded Excel File:</span>
+                        <span class="status-value highlight" id="excel-filename">-</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-label">Valid Rows Found:</span>
+                        <span class="status-value highlight" id="excel-row-count">0</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-label">Column Detection:</span>
+                        <span class="status-value" id="excel-col-status">Auto-Mapped ✓</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-top:4px;">
+                        <button type="button" class="btn-text" onclick="toggleColumnMapping()">⚙️ Tweak Column Mapping</button>
+                        <button type="button" class="btn-text danger" onclick="clearExcelData()">🗑️ Remove Excel</button>
+                    </div>
+                </div>
+
+                <!-- Custom Column Mapping Box (Optional) -->
+                <div class="mapping-box" id="mapping-box">
+                    <div class="mapping-header">
+                        <span>⚙️ Match Excel Columns</span>
+                        <span style="font-size:10px; color:var(--text-muted);">Adjust if headers are non-standard</span>
+                    </div>
+                    <div class="mapping-grid">
+                        <div class="mapping-field">
+                            <label>Sr No Column</label>
+                            <select id="map-sr" onchange="applyColumnMapping()"></select>
+                        </div>
+                        <div class="mapping-field">
+                            <label>Time Column</label>
+                            <select id="map-time" onchange="applyColumnMapping()"></select>
+                        </div>
+                        <div class="mapping-field">
+                            <label>Date Column</label>
+                            <select id="map-date" onchange="applyColumnMapping()"></select>
+                        </div>
+                        <div class="mapping-field">
+                            <label>Latitude Column</label>
+                            <select id="map-lat" onchange="applyColumnMapping()"></select>
+                        </div>
+                        <div class="mapping-field">
+                            <label>Longitude Column</label>
+                            <select id="map-long" onchange="applyColumnMapping()"></select>
+                        </div>
+                        <div class="mapping-field">
+                            <label>Address Column</label>
+                            <select id="map-address" onchange="applyColumnMapping()"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Photos Dropzone Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>📷</span>
+                        <h3>Step 2: Drop Photos (Up to 25+)</h3>
+                    </div>
+                    <div class="panel-badge" id="photos-status-badge">0 Photos</div>
+                </div>
+
+                <div class="upload-dropzone" id="photos-dropzone" onclick="document.getElementById('photos-file-input').click()">
+                    <div class="dropzone-icon">🖼️</div>
+                    <div class="dropzone-text" id="photos-drop-text">Click or Drag & Drop 25 Photos at Once</div>
+                    <div class="dropzone-hint">Supports JPG, PNG, WebP, PDF • Select all 25 images together in one go</div>
+                </div>
+                <input type="file" id="photos-file-input" multiple accept="image/*,application/pdf" style="display:none;">
+
+                <!-- Photo Pairing Options Bar -->
+                <div class="pairing-options">
+                    <div class="pairing-strategy">
+                        <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Matching Mode:</span>
+                        <label class="strategy-radio active" id="mode-num-label">
+                            <input type="radio" name="match_mode" value="num" checked onchange="switchMatchMode('num')">
+                            <span>Image Name Sequence (1.jpg ➔ Row 1, 2.jpg ➔ Row 2)</span>
+                        </label>
+                        <label class="strategy-radio" id="mode-seq-label">
+                            <input type="radio" name="match_mode" value="seq" onchange="switchMatchMode('seq')">
+                            <span>Upload Drop Order</span>
+                        </label>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button type="button" class="btn-text" style="color:#34d399;" onclick="sortAndRefreshPairing()">🔢 Sort by Name (1, 2, 3...)</button>
+                        <button type="button" class="btn-text" onclick="document.getElementById('photos-file-input').click()">+ Add More</button>
+                        <button type="button" class="btn-text danger" onclick="clearPhotosData()">🗑️ Clear</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Step 3: Interactive Paired Connection Table -->
+        <div class="paired-section">
+            <!-- Stats Summary Bar -->
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <span class="stat-label">Excel Rows</span>
+                    <span class="stat-value" id="stat-excel-rows">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Uploaded Photos</span>
+                    <span class="stat-value" id="stat-uploaded-photos">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Paired & Connected</span>
+                    <span class="stat-value ready" id="stat-paired-count">0 / 0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Ready Status</span>
+                    <span class="stat-value" id="stat-status-text" style="font-size:16px;">Waiting for files</span>
+                </div>
+            </div>
+
+            <!-- Table Wrapper -->
+            <div class="table-wrapper">
+                <div class="table-toolbar">
+                    <div class="table-title">
+                        <span>🔗</span>
+                        <span>Row-to-Photo Connection Grid (1st Row ➔ 1st Image)</span>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items:center;">
+                        <span style="font-size:11.5px; color:var(--text-muted);" id="pairing-tip">Upload both Excel and photos to view pairing</span>
+                        <button type="button" class="btn-text" onclick="reversePhotoOrder()">🔄 Reverse Photos</button>
+                        <button type="button" class="btn-text" onclick="refreshPairing()">⚡ Re-sync Pairing</button>
+                    </div>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="paired-table" id="paired-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">Sr No</th>
+                                <th style="width: 220px;">Connected Photo</th>
+                                <th style="width: 100px;">Status</th>
+                                <th style="width: 120px;">Time (AM/PM)</th>
+                                <th style="width: 110px;">Date</th>
+                                <th style="width: 170px;">Lat / Long</th>
+                                <th>Geotag Address</th>
+                                <th style="width: 110px; text-align: center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paired-tbody">
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+                                    <div style="font-size: 28px; margin-bottom: 8px;">📊 ➔ 📷</div>
+                                    <div><strong>No data loaded yet</strong></div>
+                                    <div style="font-size: 11.5px; margin-top: 4px;">Upload an Excel file or click "Load Demo 25 Data", then drop your 25 photos to view the paired connection.</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Generate Bar -->
+            <div class="generate-bar">
+                <div class="generate-info">
+                    <h4 id="gen-bar-title">Ready to Geotag Photos</h4>
+                    <p id="gen-bar-desc">Each photo will be rendered with the authentic GPS Map Camera stamp containing row-specific coordinates and address.</p>
+                </div>
+                <button type="button" class="btn-generate-main" id="btn-generate-main" disabled onclick="generateAllExcelPhotos()">
+                    <span>⚡</span>
+                    <span id="btn-gen-text">Generate 0 GPS Photos</span>
+                </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-container" id="progress-container">
+                <div class="progress-info">
+                    <span id="progress-status">Generating photo 1 of 25...</span>
+                    <span id="progress-percent">4%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Output Gallery Section -->
+        <div class="output-section">
+            <!-- Toolbar (ZIP / PDF / Excel) -->
+            <div class="gallery-toolbar" id="gallery-toolbar">
+                <div class="gallery-title">
+                    <span>✅</span>
+                    <span id="gallery-count">0 Photos Geotagged</span>
+                </div>
+                <div class="gallery-actions">
+                    <button class="btn-download-action btn-zip" onclick="downloadAllZip()">
+                        <span>📦</span> Download All (ZIP)
+                    </button>
+                    <button class="btn-download-action btn-pdf" onclick="downloadAllPdf()">
+                        <span>📄</span> Download All (PDF)
+                    </button>
+                    <button class="btn-download-action btn-excel-out" onclick="exportResultsExcel()">
+                        <span>📊</span> Export Results Excel
+                    </button>
+                    <button class="btn-text" style="color:var(--text-muted); padding:6px 10px;" onclick="clearResults()">
+                        Clear Gallery
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-gallery" id="empty-state">
+                <div class="empty-icon">🖼️</div>
+                <h4>No GPS Photos Generated Yet</h4>
+                <p>Once you connect your Excel rows to your photos and click "Generate GPS Photos", your high-resolution geotagged photos will appear here ready to download.</p>
+            </div>
+
+            <!-- Results Grid -->
+            <div class="results-grid" id="results-grid">
+                <!-- Populated dynamically with result cards -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Edit Row Modal -->
+    <div class="modal-overlay" id="edit-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h4 id="modal-title">✏️ Edit Row Data</h4>
+                <button type="button" class="btn-text" onclick="closeEditModal()" style="font-size:18px;">✕</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-row-index">
+                <div class="modal-grid-2">
+                    <div class="modal-field">
+                        <label>Sr No</label>
+                        <input type="text" id="m-sr" placeholder="e.g. 1">
+                    </div>
+                    <div class="modal-field">
+                        <label>Date (DD/MM/YYYY)</label>
+                        <input type="text" id="m-date" placeholder="e.g. 06/12/2024">
+                    </div>
+                </div>
+                <div class="modal-grid-2">
+                    <div class="modal-field">
+                        <label>Time with AM/PM</label>
+                        <input type="text" id="m-time" placeholder="e.g. 10:30 AM">
+                    </div>
+                    <div class="modal-field">
+                        <label>Latitude</label>
+                        <input type="text" id="m-lat" placeholder="e.g. 21.856876°">
+                    </div>
+                </div>
+                <div class="modal-field">
+                    <label>Longitude</label>
+                    <input type="text" id="m-long" placeholder="e.g. 75.1599166°">
+                </div>
+                <div class="modal-field">
+                    <label>Geotag Address</label>
+                    <textarea id="m-address" rows="3" placeholder="Enter complete address"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-demo" onclick="closeEditModal()">Cancel</button>
+                <button type="button" class="btn-template" onclick="saveModalChanges()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Native Staging Element for 1:1 html2canvas Overlay Generation -->
+    <div id="stage-container">
+        <div id="inmain">
+            <img id="mainimg" src="" alt="GPS Photo" crossorigin="anonymous">
+            <div id="im">
+                <div id="map">
+                    <div id="kunal">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSh8F4PtVO0jvyMJX2cqZTVLM6GYP0jmtlT4Q&s"
+                            alt="" id="kimg" crossorigin="anonymous">
+                    </div>
+                    <div>GPS Map Camera</div>
+                </div>
+                <div id="content">
+                    <div id="gimg">google</div>
+                    <div id="cont">
+                        <div class="address" id="stage-address">Address</div>
+                        <div class="meta-info">
+                            Lat <span id="stage-lat">21.856876°</span> Long <span id="stage-long">75.1599166°</span><br>
+                            <span id="stage-date">06/12/24</span> <span id="stage-time">12:21 PM</span> GMT +05:30
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Libraries: SheetJS (XLSX), html2canvas, JSZip, jsPDF, PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+
+    <script>
+        if (typeof pdfjsLib !== "undefined") {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
+        }
+
+        // Global Application State
+        let excelRows = []; // [{ sr: 1, time: "10:30 AM", date: "06/12/24", lat: "21.856876°", long: "75.1599166°", address: "..." }]
+        let rawHeaders = []; // Raw columns from Excel
+        let rawSheetData = []; // Raw rows from sheet
+        let uploadedPhotos = []; // [{ id, name, size, dataUrl, width, height, numIndex }]
+        let pairedItems = []; // [{ rowData, photo, status }]
+        let generatedOutputs = []; // Result cards
+        let currentMatchMode = "num"; // "num" (by filename number like 1.jpg -> 1) or "seq" (drop order)
+
+        // DOM Elements
+        const excelDropzone = document.getElementById("excel-dropzone");
+        const excelFileInput = document.getElementById("excel-file-input");
+        const excelSummaryBox = document.getElementById("excel-summary-box");
+        const excelFilenameEl = document.getElementById("excel-filename");
+        const excelRowCountEl = document.getElementById("excel-row-count");
+        const excelStatusBadge = document.getElementById("excel-status-badge");
+        const mappingBox = document.getElementById("mapping-box");
+
+        const photosDropzone = document.getElementById("photos-dropzone");
+        const photosFileInput = document.getElementById("photos-file-input");
+        const photosStatusBadge = document.getElementById("photos-status-badge");
+
+        const statExcelRows = document.getElementById("stat-excel-rows");
+        const statUploadedPhotos = document.getElementById("stat-uploaded-photos");
+        const statPairedCount = document.getElementById("stat-paired-count");
+        const statStatusText = document.getElementById("stat-status-text");
+
+        const pairedTbody = document.getElementById("paired-tbody");
+        const btnGenerateMain = document.getElementById("btn-generate-main");
+        const btnGenText = document.getElementById("btn-gen-text");
+
+        const progressContainer = document.getElementById("progress-container");
+        const progressFill = document.getElementById("progress-fill");
+        const progressPercent = document.getElementById("progress-percent");
+        const progressStatus = document.getElementById("progress-status");
+
+        const emptyState = document.getElementById("empty-state");
+        const galleryToolbar = document.getElementById("gallery-toolbar");
+        const galleryCount = document.getElementById("gallery-count");
+        const resultsGrid = document.getElementById("results-grid");
+
+        // 1. Download Sample Excel Template (25 Realistic Rows)
+        function downloadSampleTemplate() {
+            if (typeof XLSX === "undefined") {
+                alert("Excel library is loading, please try again in a moment.");
+                return;
+            }
+
+            const sampleRows = [
+                ["Sr No", "Time", "Date", "Latitude", "Longitude", "Geotag Address"],
+                [1, "09:30 AM", "06/12/2024", "21.856876°", "75.1599166°", "Khargone, Madhya Pradesh 451001, India\nVH4X+MPW, Bardiya, Khaltaka"],
+                [2, "09:45 AM", "06/12/2024", "21.857120°", "75.1604500°", "Near Bus Terminal, Khargone, Madhya Pradesh 451001, India"],
+                [3, "10:00 AM", "06/12/2024", "21.858450°", "75.1612000°", "Main Market Sector 1, Khargone, Madhya Pradesh 451001, India"],
+                [4, "10:15 AM", "06/12/2024", "21.859300°", "75.1623500°", "Railway Station Road, Khargone, Madhya Pradesh 451001, India"],
+                [5, "10:30 AM", "06/12/2024", "21.860150°", "75.1634000°", "Government Hospital Area, Khargone, Madhya Pradesh 451001, India"],
+                [6, "10:45 AM", "06/12/2024", "21.861200°", "75.1645000°", "Old Fort Road, Khargone, Madhya Pradesh 451001, India"],
+                [7, "11:00 AM", "06/12/2024", "21.862400°", "75.1656000°", "Civil Lines Colony, Khargone, Madhya Pradesh 451001, India"],
+                [8, "11:15 AM", "06/12/2024", "21.863300°", "75.1668000°", "Industrial Estate Phase 1, Khargone, Madhya Pradesh 451001, India"],
+                [9, "11:30 AM", "06/12/2024", "21.864500°", "75.1679000°", "Kunda River Bridge, Khargone, Madhya Pradesh 451001, India"],
+                [10, "11:45 AM", "06/12/2024", "21.865600°", "75.1689000°", "Ring Road Junction, Khargone, Madhya Pradesh 451001, India"],
+                [11, "12:00 PM", "06/12/2024", "21.866700°", "75.1701000°", "Navgraha Mandir Area, Khargone, Madhya Pradesh 451001, India"],
+                [12, "12:15 PM", "06/12/2024", "21.867800°", "75.1712000°", "Collectorate Campus, Khargone, Madhya Pradesh 451001, India"],
+                [13, "12:30 PM", "06/12/2024", "21.868900°", "75.1724000°", "P.G. College Road, Khargone, Madhya Pradesh 451001, India"],
+                [14, "12:45 PM", "06/12/2024", "21.870100°", "75.1735000°", "Krishi Upaj Mandi, Khargone, Madhya Pradesh 451001, India"],
+                [15, "01:00 PM", "06/12/2024", "21.871200°", "75.1746000°", "bypass Highway Road, Khargone, Madhya Pradesh 451001, India"],
+                [16, "01:15 PM", "06/12/2024", "21.872300°", "75.1757000°", "Gogaon Cross Road, Khargone, Madhya Pradesh 451001, India"],
+                [17, "01:30 PM", "06/12/2024", "21.873400°", "75.1768000°", "Warehouse Complex, Khargone, Madhya Pradesh 451001, India"],
+                [18, "01:45 PM", "06/12/2024", "21.874500°", "75.1779000°", "State Highway 1, Khargone, Madhya Pradesh 451001, India"],
+                [19, "02:00 PM", "06/12/2024", "21.875600°", "75.1790000°", "Sports Complex Ground, Khargone, Madhya Pradesh 451001, India"],
+                [20, "02:15 PM", "06/12/2024", "21.876700°", "75.1802000°", "Power Substation Gate, Khargone, Madhya Pradesh 451001, India"],
+                [21, "02:30 PM", "06/12/2024", "21.877800°", "75.1813000°", "Model School Road, Khargone, Madhya Pradesh 451001, India"],
+                [22, "02:45 PM", "06/12/2024", "21.878900°", "75.1824000°", "Water Filter Plant, Khargone, Madhya Pradesh 451001, India"],
+                [23, "03:00 PM", "06/12/2024", "21.880100°", "75.1835000°", "New RTO Office Road, Khargone, Madhya Pradesh 451001, India"],
+                [24, "03:15 PM", "06/12/2024", "21.881200°", "75.1846000°", "Village Sirwel Road, Khargone, Madhya Pradesh 451001, India"],
+                [25, "03:30 PM", "06/12/2024", "21.882300°", "75.1857000°", "Police Training Ground, Khargone, Madhya Pradesh 451001, India"]
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(sampleRows);
+            ws['!cols'] = [
+                { wch: 8 },  // Sr No
+                { wch: 14 }, // Time
+                { wch: 14 }, // Date
+                { wch: 16 }, // Latitude
+                { wch: 16 }, // Longitude
+                { wch: 45 }  // Geotag Address
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "GPS_Data_25");
+            XLSX.writeFile(wb, "GPS_Sample_Template_25_Rows.xlsx");
+        }
+
+        // 2. Load Demo Data (Instantly loads 25 pre-formatted rows)
+        function loadDemoData() {
+            excelRows = [];
+            for (let i = 1; i <= 25; i++) {
+                const hour = 9 + Math.floor((i - 1) * 15 / 60);
+                const min = ((i - 1) * 15) % 60;
+                const ampm = hour >= 12 ? "PM" : "AM";
+                const displayHour = hour > 12 ? hour - 12 : hour;
+                const timeStr = `${String(displayHour).padStart(2, '0')}:${String(min).padStart(2, '0')} ${ampm}`;
+                const latVal = (21.856876 + (i * 0.0011)).toFixed(6) + "°";
+                const longVal = (75.159916 + (i * 0.0011)).toFixed(6) + "°";
+
+                excelRows.push({
+                    sr: i,
+                    time: timeStr,
+                    date: "06/12/24",
+                    lat: latVal,
+                    long: longVal,
+                    address: `Khargone, Madhya Pradesh 451001, India\nSite Zone #${i}, Bardiya, Khaltaka Road`
+                });
+            }
+
+            excelFilenameEl.innerText = "Demo_25_Rows_Dataset.xlsx";
+            excelRowCountEl.innerText = "25 Rows";
+            excelStatusBadge.innerText = "25 Rows Active";
+            excelStatusBadge.className = "panel-badge ready";
+            excelSummaryBox.classList.add("active");
+            excelDropzone.classList.add("has-file");
+            document.getElementById("excel-drop-text").innerText = "Demo 25 Data Loaded Successfully";
+
+            syncPairing();
+        }
+
+        // 3. Drag and Drop for Excel File
+        excelDropzone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            excelDropzone.classList.add("dragover");
+        });
+        excelDropzone.addEventListener("dragleave", () => {
+            excelDropzone.classList.remove("dragover");
+        });
+        excelDropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            excelDropzone.classList.remove("dragover");
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                handleExcelFile(e.dataTransfer.files[0]);
+            }
+        });
+        excelFileInput.addEventListener("change", () => {
+            if (excelFileInput.files && excelFileInput.files[0]) {
+                handleExcelFile(excelFileInput.files[0]);
+            }
+        });
+
+        // 4. Parse Excel File
+        function handleExcelFile(file) {
+            const fileName = file.name;
+            const reader = new FileReader();
+
+            document.getElementById("excel-drop-text").innerText = "Reading Excel file...";
+
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array', raw: false });
+                    const sheetName = workbook.SheetNames[0];
+                    const sheet = workbook.Sheets[sheetName];
+
+                    // Convert to 2D array
+                    const jsonRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+                    if (!jsonRows || jsonRows.length < 2) {
+                        alert("Excel file is empty or missing headers and data.");
+                        document.getElementById("excel-drop-text").innerText = "Click or Drag & Drop Excel File";
+                        return;
+                    }
+
+                    // Extract headers and data rows
+                    rawHeaders = jsonRows[0].map(h => String(h).trim());
+                    rawSheetData = jsonRows.slice(1).filter(r => r.some(cell => String(cell).trim() !== ""));
+
+                    // Setup Mapping dropdown options
+                    populateMappingDropdowns(rawHeaders);
+
+                    // Auto Detect Columns
+                    autoDetectColumns();
+
+                    excelFilenameEl.innerText = fileName;
+                    excelRowCountEl.innerText = `${rawSheetData.length} Rows`;
+                    excelStatusBadge.innerText = `${rawSheetData.length} Rows Active`;
+                    excelStatusBadge.className = "panel-badge ready";
+                    excelSummaryBox.classList.add("active");
+                    excelDropzone.classList.add("has-file");
+                    document.getElementById("excel-drop-text").innerText = `Excel Loaded: ${fileName}`;
+
+                } catch (err) {
+                    console.error("Excel Read Error:", err);
+                    alert("Could not parse Excel file: " + (err.message || err));
+                    document.getElementById("excel-drop-text").innerText = "Click or Drag & Drop Excel File";
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Auto-detect columns intelligently with content-based fallback
+        function autoDetectColumns() {
+            const colMap = {
+                sr: -1,
+                time: -1,
+                date: -1,
+                lat: -1,
+                long: -1,
+                address: -1
+            };
+
+            // Pass 1: Check header names
+            rawHeaders.forEach((h, idx) => {
+                const norm = h.toLowerCase().replace(/[^a-z0-9]/g, "");
+                if (colMap.sr === -1 && (norm.includes("sr") || norm.includes("sno") || norm.includes("serial") || norm.includes("sl") || norm.includes("seq") || norm === "id" || norm === "no")) {
+                    colMap.sr = idx;
+                } else if (colMap.time === -1 && (norm.includes("time") || norm.includes("ampm") || norm.includes("hour") || norm.includes("clock"))) {
+                    colMap.time = idx;
+                } else if (colMap.date === -1 && (norm.includes("date") || norm.includes("day") || norm.includes("dt"))) {
+                    colMap.date = idx;
+                } else if (colMap.lat === -1 && (norm.includes("lat") || norm.includes("lati") || norm.includes("land"))) {
+                    colMap.lat = idx;
+                } else if (colMap.long === -1 && (norm.includes("long") || norm.includes("lon") || norm.includes("lng"))) {
+                    colMap.long = idx;
+                } else if (colMap.address === -1 && (norm.includes("address") || norm.includes("add") || norm.includes("loc") || norm.includes("place") || norm.includes("site"))) {
+                    colMap.address = idx;
+                }
+            });
+
+            // Pass 2: Inspect row values for any unassigned column
+            const sampleRows = rawSheetData.slice(0, 5);
+            const totalCols = rawHeaders.length || (sampleRows[0] ? sampleRows[0].length : 6);
+
+            for (let c = 0; c < totalCols; c++) {
+                if (Object.values(colMap).includes(c)) continue;
+                const vals = sampleRows.map(r => String(r[c] || '').trim()).filter(Boolean);
+                if (vals.length === 0) continue;
+
+                // Time check
+                if (colMap.time === -1 && vals.some(v => /am|pm/i.test(v) || /^\d{1,2}:\d{2}/.test(v))) {
+                    colMap.time = c;
+                }
+                // Date check
+                else if (colMap.date === -1 && vals.some(v => /^\d{1,4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,4}/.test(v))) {
+                    colMap.date = c;
+                }
+                // Lat / Long check
+                else if ((colMap.lat === -1 || colMap.long === -1) && vals.every(v => /^[\-\+]?\d+(\.\d+)?°?$/.test(v))) {
+                    if (colMap.lat === -1) colMap.lat = c;
+                    else colMap.long = c;
+                }
+                // Sr No check (sequential integers 1, 2, 3...)
+                else if (colMap.sr === -1 && vals.every(v => /^\d+$/.test(v) && parseInt(v, 10) < 1000)) {
+                    colMap.sr = c;
+                }
+                // Address check (long string or contains comma)
+                else if (colMap.address === -1 && vals.some(v => v.length > 15 || v.includes(','))) {
+                    colMap.address = c;
+                }
+            }
+
+            // Fallback defaults if still not matched
+            if (colMap.sr === -1) colMap.sr = 0;
+            if (colMap.time === -1) colMap.time = Math.min(1, totalCols - 1);
+            if (colMap.date === -1) colMap.date = Math.min(2, totalCols - 1);
+            if (colMap.lat === -1) colMap.lat = Math.min(3, totalCols - 1);
+            if (colMap.long === -1) colMap.long = Math.min(4, totalCols - 1);
+            if (colMap.address === -1) colMap.address = Math.min(5, totalCols - 1);
+
+            document.getElementById("map-sr").value = colMap.sr;
+            document.getElementById("map-time").value = colMap.time;
+            document.getElementById("map-date").value = colMap.date;
+            document.getElementById("map-lat").value = colMap.lat;
+            document.getElementById("map-long").value = colMap.long;
+            document.getElementById("map-address").value = colMap.address;
+
+            applyColumnMapping();
+        }
+
+        function populateMappingDropdowns(headers) {
+            const selects = ["map-sr", "map-time", "map-date", "map-lat", "map-long", "map-address"];
+            selects.forEach(selId => {
+                const el = document.getElementById(selId);
+                el.innerHTML = headers.map((h, i) => `<option value="${i}">${i + 1}. ${h || ('Col ' + (i + 1))}</option>`).join("");
+            });
+        }
+
+        function extractNumberFromSr(srVal, fallbackIndex) {
+            if (srVal !== null && srVal !== undefined) {
+                if (typeof srVal === 'number' && !isNaN(srVal)) return Math.round(srVal);
+                const match = String(srVal).match(/\d+/);
+                if (match) return parseInt(match[0], 10);
+            }
+            return fallbackIndex + 1;
+        }
+
+        function applyColumnMapping() {
+            if (rawSheetData.length === 0) return;
+
+            const srIdx = parseInt(document.getElementById("map-sr").value);
+            const timeIdx = parseInt(document.getElementById("map-time").value);
+            const dateIdx = parseInt(document.getElementById("map-date").value);
+            const latIdx = parseInt(document.getElementById("map-lat").value);
+            const longIdx = parseInt(document.getElementById("map-long").value);
+            const addrIdx = parseInt(document.getElementById("map-address").value);
+
+            excelRows = rawSheetData.map((row, i) => {
+                const rawSr = row[srIdx] !== undefined ? String(row[srIdx]).trim() : String(i + 1);
+                const rawTime = row[timeIdx] !== undefined ? String(row[timeIdx]).trim() : "12:00 PM";
+                const rawDate = row[dateIdx] !== undefined ? String(row[dateIdx]).trim() : "06/12/24";
+                let rawLat = row[latIdx] !== undefined ? String(row[latIdx]).trim() : "21.856876°";
+                let rawLong = row[longIdx] !== undefined ? String(row[longIdx]).trim() : "75.1599166°";
+                const rawAddr = row[addrIdx] !== undefined ? String(row[addrIdx]).trim() : "Khargone, Madhya Pradesh, India";
+
+                if (rawLat && !rawLat.endsWith("°") && !isNaN(parseFloat(rawLat))) rawLat += "°";
+                if (rawLong && !rawLong.endsWith("°") && !isNaN(parseFloat(rawLong))) rawLong += "°";
+
+                return {
+                    sr: rawSr || (i + 1),
+                    time: formatRawTime(rawTime),
+                    date: formatRawDate(rawDate),
+                    lat: rawLat,
+                    long: rawLong,
+                    address: rawAddr
+                };
+            });
+
+            // Ensure Excel rows are numerically sorted by Sr No (1, 2, 3... 25)
+            excelRows.sort((a, b) => {
+                const numA = extractNumberFromSr(a.sr, 0);
+                const numB = extractNumberFromSr(b.sr, 0);
+                return numA - numB;
+            });
+
+            syncPairing();
+        }
+
+        function toggleColumnMapping() {
+            mappingBox.classList.toggle("active");
+        }
+
+        function clearExcelData() {
+            excelRows = [];
+            rawHeaders = [];
+            rawSheetData = [];
+            excelFileInput.value = "";
+            excelSummaryBox.classList.remove("active");
+            mappingBox.classList.remove("active");
+            excelDropzone.classList.remove("has-file");
+            document.getElementById("excel-drop-text").innerText = "Click or Drag & Drop Excel File (.xlsx, .xls, .csv)";
+            excelStatusBadge.innerText = "Awaiting File";
+            excelStatusBadge.className = "panel-badge";
+            syncPairing();
+        }
+
+        // 5. Drag and Drop for Photos (Up to 25+ at once)
+        photosDropzone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            photosDropzone.classList.add("dragover");
+        });
+        photosDropzone.addEventListener("dragleave", () => {
+            photosDropzone.classList.remove("dragover");
+        });
+        photosDropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            photosDropzone.classList.remove("dragover");
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleUploadedPhotos(e.dataTransfer.files);
+            }
+        });
+        photosFileInput.addEventListener("change", () => {
+            if (photosFileInput.files && photosFileInput.files.length > 0) {
+                handleUploadedPhotos(photosFileInput.files);
+            }
+        });
+
+        // Extract numeric index from filename (e.g. 1.jpg -> 1, 02.png -> 2, img_25 -> 25)
+        function extractNumberFromFilename(filename) {
+            if (!filename) return null;
+            const baseName = filename.replace(/\.[^/.]+$/, "").trim();
+            if (/^\d+$/.test(baseName)) return parseInt(baseName, 10);
+            const endMatch = baseName.match(/(?:[\s\-_#\(\[]|^)(\d+)(?:[\)\]]|$)/);
+            if (endMatch) return parseInt(endMatch[1], 10);
+            const startMatch = baseName.match(/^(\d+)(?:[\s\-_#]|$)/);
+            if (startMatch) return parseInt(startMatch[1], 10);
+            const allMatches = [...baseName.matchAll(/\d+/g)];
+            if (allMatches.length > 0) {
+                for (let i = allMatches.length - 1; i >= 0; i--) {
+                    const val = parseInt(allMatches[i][0], 10);
+                    if (val < 10000) return val;
+                }
+                return parseInt(allMatches[allMatches.length - 1][0], 10);
+            }
+            return null;
+        }
+
+        // Sort uploaded photos naturally by filename number (1.jpg, 2.jpg ... 25.jpg)
+        function sortPhotosByFilenameNumber() {
+            uploadedPhotos.sort((a, b) => {
+                if (a.numIndex !== null && b.numIndex !== null) return a.numIndex - b.numIndex;
+                if (a.numIndex !== null) return -1;
+                if (b.numIndex !== null) return 1;
+                return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+            });
+        }
+
+        function sortAndRefreshPairing() {
+            sortPhotosByFilenameNumber();
+            syncPairing();
+        }
+
+        // 6. Handle Photos
+        async function handleUploadedPhotos(fileList) {
+            const files = Array.from(fileList);
+            if (files.length === 0) return;
+
+            document.getElementById("photos-drop-text").innerText = `Reading ${files.length} photos...`;
+
+            for (const file of files) {
+                const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+                if (isPdf) {
+                    await processPdfPages(file);
+                } else {
+                    await processSinglePhoto(file);
+                }
+            }
+
+            // Automatically sort by filename number (1, 2, 3... 25)
+            sortPhotosByFilenameNumber();
+
+            document.getElementById("photos-drop-text").innerText = `Loaded ${uploadedPhotos.length} Photos (Sorted by Name 1 to ${uploadedPhotos.length})`;
+            photosDropzone.classList.add("has-file");
+            photosStatusBadge.innerText = `${uploadedPhotos.length} Photos Active`;
+            photosStatusBadge.className = "panel-badge ready";
+
+            syncPairing();
+        }
+
+        function processSinglePhoto(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const dataUrl = e.target.result;
+                    const temp = new Image();
+                    temp.onload = () => {
+                        const numIdx = extractNumberFromFilename(file.name);
+
+                        // If photo with same name or same numIndex already exists, remove it first to avoid stale duplicates
+                        uploadedPhotos = uploadedPhotos.filter(p => p.name !== file.name && (numIdx === null || p.numIndex !== numIdx));
+
+                        uploadedPhotos.push({
+                            id: 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                            name: file.name,
+                            size: formatFileSize(file.size),
+                            dataUrl: dataUrl,
+                            width: temp.naturalWidth,
+                            height: temp.naturalHeight,
+                            numIndex: numIdx
+                        });
+                        resolve();
+                    };
+                    temp.onerror = () => resolve();
+                    temp.src = dataUrl;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function processPdfPages(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    try {
+                        const typedarray = new Uint8Array(e.target.result);
+                        if (typeof pdfjsLib === "undefined") {
+                            resolve();
+                            return;
+                        }
+                        const pdf = await pdfjsLib.getDocument(typedarray).promise;
+                        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                            const page = await pdf.getPage(pageNum);
+                            const viewport = page.getViewport({ scale: 2.0 });
+                            const canvas = document.createElement("canvas");
+                            const ctx = canvas.getContext("2d");
+                            canvas.width = viewport.width;
+                            canvas.height = viewport.height;
+
+                            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+                            const pageDataUrl = canvas.toDataURL("image/jpeg", 0.95);
+
+                            uploadedPhotos.push({
+                                id: 'pdf_' + Date.now() + '_' + pageNum,
+                                name: `${file.name.replace(/\.pdf$/i, '')}_p${pageNum}.jpg`,
+                                size: formatFileSize(pageDataUrl.length * 0.75),
+                                dataUrl: pageDataUrl,
+                                width: canvas.width,
+                                height: canvas.height,
+                                numIndex: pageNum
+                            });
+                        }
+                    } catch (err) {
+                        console.error("PDF Read Error:", err);
+                    }
+                    resolve();
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function clearPhotosData() {
+            uploadedPhotos = [];
+            photosFileInput.value = "";
+            photosDropzone.classList.remove("has-file");
+            document.getElementById("photos-drop-text").innerText = "Click or Drag & Drop 25 Photos at Once";
+            photosStatusBadge.innerText = "0 Photos";
+            photosStatusBadge.className = "panel-badge";
+            syncPairing();
+        }
+
+        function switchMatchMode(mode) {
+            currentMatchMode = mode;
+            document.getElementById("mode-seq-label").classList.toggle("active", mode === "seq");
+            document.getElementById("mode-num-label").classList.toggle("active", mode === "num");
+            syncPairing();
+        }
+
+        function reversePhotoOrder() {
+            uploadedPhotos.reverse();
+            syncPairing();
+        }
+
+        function refreshPairing() {
+            syncPairing();
+        }
+
+        // 7. Synchronize Pairing (Row 1 ➔ 1.jpg, Row 2 ➔ 2.jpg)
+        function syncPairing() {
+            const rowCount = excelRows.length;
+            const photoCount = uploadedPhotos.length;
+
+            statExcelRows.innerText = rowCount;
+            statUploadedPhotos.innerText = photoCount;
+
+            // Generate paired list
+            pairedItems = [];
+
+            if (rowCount > 0) {
+                const assignedPhotos = new Array(rowCount).fill(null);
+                const usedPhotoIds = new Set();
+
+                if (currentMatchMode === "num") {
+                    // PASS 1: Strict match by Number (Row with Sr No 1 strictly matches 1.jpg)
+                    excelRows.forEach((row, rowIdx) => {
+                        const targetSr = extractNumberFromSr(row.sr, rowIdx);
+                        // Find photo whose filename number strictly matches this row's Sr No
+                        const matched = uploadedPhotos.find(p => p.numIndex === targetSr && !usedPhotoIds.has(p.id));
+                        if (matched) {
+                            assignedPhotos[rowIdx] = matched;
+                            usedPhotoIds.add(matched.id);
+                        }
+                    });
+
+                    // PASS 2: For any row that didn't have an exact matching number,
+                    // match remaining unused photos in naturally sorted order
+                    const unassignedPhotos = uploadedPhotos.filter(p => !usedPhotoIds.has(p.id));
+                    let unassignedIdx = 0;
+                    excelRows.forEach((row, rowIdx) => {
+                        if (!assignedPhotos[rowIdx] && unassignedIdx < unassignedPhotos.length) {
+                            const p = unassignedPhotos[unassignedIdx++];
+                            assignedPhotos[rowIdx] = p;
+                            usedPhotoIds.add(p.id);
+                        }
+                    });
+                } else {
+                    // Sequential drop order
+                    for (let i = 0; i < rowCount; i++) {
+                        if (i < photoCount) {
+                            assignedPhotos[i] = uploadedPhotos[i];
+                        }
+                    }
+                }
+
+                for (let i = 0; i < rowCount; i++) {
+                    const rowData = excelRows[i];
+                    const photo = assignedPhotos[i];
+                    pairedItems.push({
+                        index: i,
+                        rowData: rowData,
+                        photo: photo,
+                        status: photo ? "connected" : "missing"
+                    });
+                }
+            } else if (photoCount > 0) {
+                // Only photos, no Excel uploaded yet: rows inherit the photo's filename number
+                for (let i = 0; i < photoCount; i++) {
+                    const p = uploadedPhotos[i];
+                    const srNum = p.numIndex !== null ? p.numIndex : (i + 1);
+                    pairedItems.push({
+                        index: i,
+                        rowData: {
+                            sr: srNum,
+                            time: "12:00 PM",
+                            date: "06/12/24",
+                            lat: "21.856876°",
+                            long: "75.1599166°",
+                            address: "Khargone, Madhya Pradesh 451001, India"
+                        },
+                        photo: p,
+                        status: "connected"
+                    });
+                }
+            }
+
+            const connectedCount = pairedItems.filter(p => p.photo !== null).length;
+            statPairedCount.innerText = `${connectedCount} / ${pairedItems.length}`;
+
+            if (pairedItems.length === 0) {
+                statStatusText.innerText = "Waiting for files";
+                statStatusText.className = "stat-value";
+                btnGenerateMain.disabled = true;
+                btnGenText.innerText = "Generate 0 GPS Photos";
+                document.getElementById("gen-bar-title").innerText = "Ready to Geotag Photos";
+                document.getElementById("gen-bar-desc").innerText = "Upload an Excel sheet and drop 25 photos to begin.";
+            } else if (connectedCount === pairedItems.length && pairedItems.length > 0) {
+                statStatusText.innerText = "100% Ready ✓";
+                statStatusText.className = "stat-value ready";
+                btnGenerateMain.disabled = false;
+                btnGenText.innerText = `Generate ${connectedCount} GPS Photos`;
+                document.getElementById("gen-bar-title").innerText = `Ready: All ${connectedCount} Rows Connected to Photos`;
+                document.getElementById("gen-bar-desc").innerText = "Click Generate to stamp each photo with authentic GPS Map Camera metadata.";
+            } else {
+                statStatusText.innerText = `${connectedCount} Paired (${pairedItems.length - connectedCount} Missing Photo)`;
+                statStatusText.className = "stat-value warning";
+                btnGenerateMain.disabled = connectedCount === 0;
+                btnGenText.innerText = `Generate ${connectedCount} GPS Photos`;
+                document.getElementById("gen-bar-title").innerText = `Partial Pairing: ${connectedCount} of ${pairedItems.length} Connected`;
+                document.getElementById("gen-bar-desc").innerText = "Drop more photos to connect the remaining rows, or generate the connected ones now.";
+            }
+
+            renderPairedTable();
+        }
+
+        // Render Paired Table
+        function renderPairedTable() {
+            if (pairedItems.length === 0) {
+                pairedTbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+                            <div style="font-size: 28px; margin-bottom: 8px;">📊 ➔ 📷</div>
+                            <div><strong>No data loaded yet</strong></div>
+                            <div style="font-size: 11.5px; margin-top: 4px;">Upload an Excel file or click "Load Demo 25 Data", then drop your 25 photos to view the paired connection.</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            pairedTbody.innerHTML = pairedItems.map((item, idx) => {
+                const r = item.rowData;
+                const p = item.photo;
+                const isConnected = p !== null;
+
+                const numBadge = (isConnected && p.numIndex !== null && p.numIndex !== undefined) ? 
+                    `<span style="background:rgba(16, 185, 129, 0.2); border:1px solid rgba(16, 185, 129, 0.5); color:#34d399; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; font-family:'JetBrains Mono',monospace;">#${p.numIndex}</span>` : '';
+
+                const photoHtml = isConnected ? `
+                    <div class="photo-cell">
+                        <img class="cell-thumb" src="${p.dataUrl}" alt="thumb">
+                        <div class="cell-photo-meta">
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <span class="cell-photo-name" title="${p.name}">${p.name}</span>
+                                ${numBadge}
+                            </div>
+                            <span class="cell-photo-res">${p.width}×${p.height} • ${p.size}</span>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="photo-cell">
+                        <div class="cell-empty-thumb">📷</div>
+                        <div class="cell-photo-meta">
+                            <span style="color:var(--accent-amber); font-weight:600; font-size:11.5px;">Waiting for #${r.sr}.jpg</span>
+                            <span class="cell-photo-res">Awaiting image</span>
+                        </div>
+                    </div>
+                `;
+
+                const statusHtml = isConnected ? `
+                    <span class="badge-status connected">✓ Connected</span>
+                ` : `
+                    <span class="badge-status missing">⚠️ Missing Img</span>
+                `;
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="sr-badge">#${r.sr}</div>
+                        </td>
+                        <td>${photoHtml}</td>
+                        <td>${statusHtml}</td>
+                        <td style="font-family:'JetBrains Mono', monospace; font-weight:600; color:#38bdf8;">${r.time}</td>
+                        <td style="font-family:'JetBrains Mono', monospace;">${r.date}</td>
+                        <td style="font-family:'JetBrains Mono', monospace; font-size:11.5px;">
+                            ${r.lat}<br>${r.long}
+                        </td>
+                        <td>
+                            <div class="address-cell" title="${r.address.replace(/\n/g, ' ')}">${r.address}</div>
+                        </td>
+                        <td>
+                            <div class="actions-cell">
+                                <button type="button" class="btn-row-action" title="Move Up" onclick="movePhotoUp(${idx})" ${idx === 0 || !isConnected ? 'disabled' : ''}>⬆️</button>
+                                <button type="button" class="btn-row-action" title="Move Down" onclick="movePhotoDown(${idx})" ${idx === pairedItems.length - 1 || !isConnected ? 'disabled' : ''}>⬇️</button>
+                                <button type="button" class="btn-row-action" title="Edit Row Data" onclick="openEditModal(${idx})">✏️</button>
+                                <button type="button" class="btn-row-action" title="Remove Photo" onclick="detachPhoto(${idx})" ${!isConnected ? 'disabled' : ''}>✕</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // Table Row Actions: Move Up / Down
+        function movePhotoUp(idx) {
+            if (idx <= 0 || !pairedItems[idx].photo) return;
+            const temp = uploadedPhotos[idx];
+            uploadedPhotos[idx] = uploadedPhotos[idx - 1];
+            uploadedPhotos[idx - 1] = temp;
+            syncPairing();
+        }
+
+        function movePhotoDown(idx) {
+            if (idx >= uploadedPhotos.length - 1 || !pairedItems[idx].photo) return;
+            const temp = uploadedPhotos[idx];
+            uploadedPhotos[idx] = uploadedPhotos[idx + 1];
+            uploadedPhotos[idx + 1] = temp;
+            syncPairing();
+        }
+
+        function detachPhoto(idx) {
+            if (uploadedPhotos[idx]) {
+                uploadedPhotos.splice(idx, 1);
+                syncPairing();
+            }
+        }
+
+        // Modal Edit for specific row
+        function openEditModal(idx) {
+            const item = pairedItems[idx];
+            if (!item) return;
+
+            document.getElementById("edit-row-index").value = idx;
+            document.getElementById("modal-title").innerText = `✏️ Edit Row #${item.rowData.sr}`;
+            document.getElementById("m-sr").value = item.rowData.sr;
+            document.getElementById("m-date").value = item.rowData.date;
+            document.getElementById("m-time").value = item.rowData.time;
+            document.getElementById("m-lat").value = item.rowData.lat;
+            document.getElementById("m-long").value = item.rowData.long;
+            document.getElementById("m-address").value = item.rowData.address;
+
+            document.getElementById("edit-modal").classList.add("active");
+        }
+
+        function closeEditModal() {
+            document.getElementById("edit-modal").classList.remove("active");
+        }
+
+        function saveModalChanges() {
+            const idx = parseInt(document.getElementById("edit-row-index").value);
+            if (isNaN(idx) || !pairedItems[idx]) return;
+
+            const targetRow = excelRows[idx] || pairedItems[idx].rowData;
+            targetRow.sr = document.getElementById("m-sr").value.trim();
+            targetRow.date = document.getElementById("m-date").value.trim();
+            targetRow.time = document.getElementById("m-time").value.trim();
+            targetRow.lat = document.getElementById("m-lat").value.trim();
+            targetRow.long = document.getElementById("m-long").value.trim();
+            targetRow.address = document.getElementById("m-address").value.trim();
+
+            if (excelRows.length === 0) {
+                excelRows = pairedItems.map(p => p.rowData);
+            }
+
+            closeEditModal();
+            syncPairing();
+        }
+
+        // 8. Generate Geotagged Photos for All Paired Rows
+        async function generateAllExcelPhotos() {
+            const toProcess = pairedItems.filter(item => item.photo !== null);
+            if (toProcess.length === 0) {
+                alert("Please add at least one paired photo.");
+                return;
+            }
+
+            btnGenerateMain.disabled = true;
+            progressContainer.style.display = "flex";
+            emptyState.style.display = "none";
+            galleryToolbar.style.display = "none";
+            resultsGrid.style.display = "grid";
+            resultsGrid.innerHTML = "";
+            generatedOutputs = [];
+
+            const total = toProcess.length;
+
+            const inmain = document.getElementById("inmain");
+            const stageImg = document.getElementById("mainimg");
+            const stageAddress = document.getElementById("stage-address");
+            const stageLat = document.getElementById("stage-lat");
+            const stageLong = document.getElementById("stage-long");
+            const stageDate = document.getElementById("stage-date");
+            const stageTime = document.getElementById("stage-time");
+
+            for (let i = 0; i < total; i++) {
+                const item = toProcess[i];
+                const pct = Math.round(((i + 1) / total) * 100);
+                progressFill.style.width = pct + "%";
+                progressPercent.innerText = pct + "%";
+                progressStatus.innerText = `Geotagging photo ${i + 1} of ${total} (Row #${item.rowData.sr}: ${item.photo.name})...`;
+
+                // Set row metadata into staging element
+                stageAddress.innerHTML = (item.rowData.address || "Khargone, Madhya Pradesh, India").replace(/\n/g, "<br>");
+                stageLat.innerText = item.rowData.lat;
+                stageLong.innerText = item.rowData.long;
+                stageDate.innerText = item.rowData.date;
+                stageTime.innerText = item.rowData.time;
+
+                // Reset stage image to eliminate race conditions from previous iteration
+                stageImg.onload = null;
+                stageImg.onerror = null;
+                stageImg.removeAttribute("src");
+
+                // Wait for image to fully load and decode
+                await new Promise((resolve) => {
+                    stageImg.onload = () => resolve();
+                    stageImg.onerror = () => resolve();
+                    stageImg.src = item.photo.dataUrl;
+                });
+
+                if (stageImg.decode) {
+                    try {
+                        await stageImg.decode();
+                    } catch (e) {}
+                }
+
+                // Short delay to ensure DOM update
+                await new Promise((r) => setTimeout(r, 60));
+
+                // Configure staging dimensions
+                const origW = item.photo.width;
+                const origH = item.photo.height;
+                const dispW = 600;
+                const dispH = Math.round(origH * (dispW / origW));
+
+                inmain.style.width = dispW + "px";
+                inmain.style.height = dispH + "px";
+
+                // High-resolution html2canvas capture
+                const scale = origW / dispW;
+                const canvas = await html2canvas(inmain, {
+                    useCORS: true,
+                    scale: scale,
+                    width: dispW,
+                    height: dispH,
+                    scrollX: 0,
+                    scrollY: 0,
+                    backgroundColor: "#ffffff"
+                });
+
+                const outDataUrl = canvas.toDataURL("image/jpeg", 0.95);
+                const outName = `${item.photo.name.replace(/\.[^/.]+$/, "")}_geotag.jpg`;
+
+                const resultObj = {
+                    sr: item.rowData.sr,
+                    name: outName,
+                    origName: item.photo.name,
+                    dataUrl: outDataUrl,
+                    width: origW,
+                    height: origH,
+                    lat: item.rowData.lat,
+                    long: item.rowData.long,
+                    date: item.rowData.date,
+                    time: item.rowData.time,
+                    address: item.rowData.address
+                };
+
+                generatedOutputs.push(resultObj);
+                appendResultCard(resultObj, i);
+            }
+
+            // Finish
+            progressContainer.style.display = "none";
+            galleryToolbar.style.display = "flex";
+            galleryCount.innerText = `${generatedOutputs.length} Photos Geotagged`;
+            btnGenerateMain.disabled = false;
+        }
+
+        // Append Card to Result Grid
+        function appendResultCard(item, index) {
+            const card = document.createElement("div");
+            card.className = "result-card";
+            card.innerHTML = `
+                <div class="result-img-box">
+                    <img class="result-img" src="${item.dataUrl}" alt="geotagged">
+                    <div class="result-sr-badge">Row #${item.sr} ➔ ${item.origName}</div>
+                    <div class="result-dim-badge">${item.width}×${item.height}</div>
+                </div>
+                <div class="result-body">
+                    <div class="result-title" title="${item.name}">${item.origName} (Geotagged)</div>
+                    <div class="result-meta">
+                        📍 ${item.lat}, ${item.long}<br>
+                        🕒 ${item.date} • ${item.time}
+                    </div>
+                    <div class="result-address" title="${item.address}">${item.address}</div>
+                    <button type="button" class="btn-card-download" onclick="downloadSingleResult(${index})">
+                        <span>📥</span> Download JPG (${item.origName})
+                    </button>
+                </div>
+            `;
+            resultsGrid.appendChild(card);
+        }
+
+        function downloadSingleResult(index) {
+            const item = generatedOutputs[index];
+            if (!item) return;
+            const a = document.createElement("a");
+            a.href = item.dataUrl;
+            a.download = item.name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // 9. Bulk ZIP Download
+        async function downloadAllZip() {
+            if (generatedOutputs.length === 0) return;
+            if (typeof JSZip === "undefined") {
+                alert("JSZip library is loading. Please try again.");
+                return;
+            }
+
+            const zip = new JSZip();
+            const folder = zip.folder("geotagged_photos_excel");
+
+            generatedOutputs.forEach((item) => {
+                const base64Data = item.dataUrl.split(",")[1];
+                folder.file(item.name, base64Data, { base64: true });
+            });
+
+            const content = await zip.generateAsync({ type: "blob" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(content);
+            link.download = `GPS_Excel_Batch_${Date.now()}.zip`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 10. Multi-Page PDF Download
+        async function downloadAllPdf() {
+            if (generatedOutputs.length === 0) return;
+            if (typeof window.jspdf === "undefined" || !window.jspdf.jsPDF) {
+                alert("PDF library is loading. Please try again.");
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const first = generatedOutputs[0];
+            const firstOrientation = first.width >= first.height ? 'landscape' : 'portrait';
+
+            const pdf = new jsPDF({
+                orientation: firstOrientation,
+                unit: 'px',
+                format: [first.width, first.height]
+            });
+
+            for (let i = 0; i < generatedOutputs.length; i++) {
+                const item = generatedOutputs[i];
+                if (i > 0) {
+                    const orientation = item.width >= item.height ? 'landscape' : 'portrait';
+                    pdf.addPage([item.width, item.height], orientation);
+                }
+                pdf.addImage(item.dataUrl, 'JPEG', 0, 0, item.width, item.height);
+            }
+
+            pdf.save(`GPS_Excel_Album_${Date.now()}.pdf`);
+        }
+
+        // 11. Export Processed Report to Excel
+        function exportResultsExcel() {
+            if (generatedOutputs.length === 0) return;
+            if (typeof XLSX === "undefined") return;
+
+            const reportData = [
+                ["Sr No", "Output Photo Name", "Original Photo", "Time", "Date", "Latitude", "Longitude", "Geotag Address"]
+            ];
+
+            generatedOutputs.forEach(item => {
+                reportData.push([
+                    item.sr,
+                    item.name,
+                    item.origName,
+                    item.time,
+                    item.date,
+                    item.lat,
+                    item.long,
+                    item.address
+                ]);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(reportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Processed_Results");
+            XLSX.writeFile(wb, `GPS_Geotag_Report_${Date.now()}.xlsx`);
+        }
+
+        function clearResults() {
+            generatedOutputs = [];
+            resultsGrid.innerHTML = "";
+            resultsGrid.style.display = "none";
+            galleryToolbar.style.display = "none";
+            emptyState.style.display = "flex";
+        }
+
+        // Formatting Helpers
+        function formatRawDate(raw) {
+            if (!raw) return "06/12/24";
+            const num = Number(raw);
+            if (!isNaN(num) && num > 20000 && num < 60000) {
+                const jsDate = new Date((num - 25569) * 86400 * 1000);
+                const d = String(jsDate.getUTCDate()).padStart(2, '0');
+                const m = String(jsDate.getUTCMonth() + 1).padStart(2, '0');
+                const y = String(jsDate.getUTCFullYear()).slice(-2);
+                return `${d}/${m}/${y}`;
+            }
+            const s = String(raw).trim();
+            // If already DD/MM/YY or DD/MM/YYYY
+            if (s.includes("/")) return s;
+            if (s.includes("-")) {
+                const parts = s.split("-");
+                if (parts.length === 3) {
+                    if (parts[0].length === 4) {
+                        // YYYY-MM-DD
+                        return `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}`;
+                    } else {
+                        // DD-MM-YYYY
+                        return `${parts[0]}/${parts[1]}/${parts[2].slice(-2)}`;
+                    }
+                }
+            }
+            return s;
+        }
+
+        function formatRawTime(raw) {
+            if (!raw) return "12:00 PM";
+            const num = Number(raw);
+            if (!isNaN(num) && num >= 0 && num < 1) {
+                const totalSeconds = Math.round(num * 86400);
+                let hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12 || 12;
+                return `${hours}:${String(minutes).padStart(2, '0')} ${ampm}`;
+            }
+            const s = String(raw).trim();
+            if (s.toUpperCase().includes("AM") || s.toUpperCase().includes("PM")) {
+                return s;
+            }
+            // Check if 24hr format HH:MM
+            if (s.includes(":")) {
+                const parts = s.split(":");
+                let h = parseInt(parts[0]);
+                const m = parts[1].slice(0, 2);
+                if (!isNaN(h)) {
+                    const ampm = h >= 12 ? "PM" : "AM";
+                    h = h % 12 || 12;
+                    return `${h}:${m} ${ampm}`;
+                }
+            }
+            return s;
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes) return "0 B";
+            const k = 1024;
+            const sizes = ["B", "KB", "MB", "GB"];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
+        }
+    </script>
+</body>
+
+</html>

@@ -1062,6 +1062,11 @@
                 <span>Batch Mode</span>
                 <span class="tab-badge">Multi</span>
             </a>
+            <a href="excel.html" class="nav-tab">
+                <span>📊</span>
+                <span>Excel Mode</span>
+                <span class="tab-badge">25 Rows + Img</span>
+            </a>
         </nav>
 
         <div class="badge-pro">
@@ -1069,6 +1074,19 @@
             <span>Batch Engine</span>
         </div>
     </header>
+
+    <!-- Excel Mode Promo Banner -->
+    <div style="width: 100%; max-width: 1280px; margin: 20px auto 0 auto; background: linear-gradient(90deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1)); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 14px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--text-muted);">
+            <span style="font-size: 20px;">📊</span>
+            <div><strong style="color:var(--text-main);">Want to connect an Excel file with 25 Photos?</strong> Use the new Excel Mode to auto-pair Excel rows (Sr No, Time, Date, Lat, Long, Address) to your dropped images!</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <a href="excel.html" style="font-size: 12.5px; color: #34d399; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 6px; padding: 7px 16px; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 8px;">
+                <span>Open Excel Mode ➔</span>
+            </a>
+        </div>
+    </div>
 
     <!-- Main Workspace -->
     <div class="app-container">
@@ -1101,10 +1119,12 @@
                         <div class="queue-header">
                             <span>Selected Photos: <strong id="queue-count" class="queue-count">0</strong></span>
                             <div style="display: flex; gap: 10px;">
+                                <button type="button" class="btn-text" style="color:#34d399;" onclick="document.getElementById('batch-excel-input').click()">📊 Import Excel</button>
                                 <button type="button" class="btn-text" onclick="document.getElementById('batch-input').click()">+ Add More</button>
                                 <button type="button" class="btn-text" onclick="clearAllPhotos()">🗑️ Clear All</button>
                             </div>
                         </div>
+                        <input type="file" id="batch-excel-input" accept=".xlsx, .xls, .csv" style="display:none;" onchange="handleBatchExcelImport(this)">
                         <div class="queue-list" id="queue-list">
                             <!-- Populated dynamically -->
                         </div>
@@ -1245,7 +1265,8 @@ VH4X+MPW, Bardiya, Khaltaka, Khargone, Madhya Pradesh 451001, India</textarea>
         </div>
     </div>
 
-    <!-- Libraries: html2canvas, JSZip, jsPDF, PDF.js -->
+    <!-- Libraries: SheetJS, html2canvas, JSZip, jsPDF, PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1357,6 +1378,26 @@ VH4X+MPW, Bardiya, Khaltaka, Khargone, Madhya Pradesh 451001, India</textarea>
             }
         });
 
+        // Extract numeric sequence from filename (e.g. 1.jpg -> 1, img_2.png -> 2)
+        function extractNumberFromFilename(filename) {
+            if (!filename) return null;
+            const baseName = filename.replace(/\.[^/.]+$/, "").trim();
+            if (/^\d+$/.test(baseName)) return parseInt(baseName, 10);
+            const endMatch = baseName.match(/(?:[\s\-_#\(\[]|^)(\d+)(?:[\)\]]|$)/);
+            if (endMatch) return parseInt(endMatch[1], 10);
+            const startMatch = baseName.match(/^(\d+)(?:[\s\-_#]|$)/);
+            if (startMatch) return parseInt(startMatch[1], 10);
+            const allMatches = [...baseName.matchAll(/\d+/g)];
+            if (allMatches.length > 0) {
+                for (let i = allMatches.length - 1; i >= 0; i--) {
+                    const val = parseInt(allMatches[i][0], 10);
+                    if (val < 10000) return val;
+                }
+                return parseInt(allMatches[allMatches.length - 1][0], 10);
+            }
+            return null;
+        }
+
         // Handle File Batch
         async function handleFiles(fileList) {
             const files = Array.from(fileList);
@@ -1372,6 +1413,16 @@ VH4X+MPW, Bardiya, Khaltaka, Khargone, Madhya Pradesh 451001, India</textarea>
                     await processImage(file);
                 }
             }
+
+            // Automatically sort photos by their filename number (1, 2, 3... 25)
+            photoQueue.sort((a, b) => {
+                const numA = extractNumberFromFilename(a.name);
+                const numB = extractNumberFromFilename(b.name);
+                if (numA !== null && numB !== null) return numA - numB;
+                if (numA !== null) return -1;
+                if (numB !== null) return 1;
+                return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+            });
 
             document.getElementById("dropzone-label").innerText = "Click or Drag & Drop Multiple Photos / PDFs";
             renderQueue();
@@ -1590,6 +1641,75 @@ VH4X+MPW, Bardiya, Khaltaka, Khargone, Madhya Pradesh 451001, India</textarea>
             }
         }
 
+        // Import Excel Data to Batch Queue
+        function handleBatchExcelImport(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array', raw: false });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+                    if (!jsonRows || jsonRows.length < 2) {
+                        alert("Excel file is empty or missing data.");
+                        return;
+                    }
+                    const headers = jsonRows[0].map(h => String(h).toLowerCase().replace(/[^a-z0-9]/g, ""));
+                    const rows = jsonRows.slice(1).filter(r => r.some(c => String(c).trim() !== ""));
+
+                    let srIdx = headers.findIndex(h => h.includes("sr") || h.includes("serial") || h.includes("sno") || h === "id" || h === "no");
+                    let timeIdx = headers.findIndex(h => h.includes("time") || h.includes("ampm") || h.includes("clock"));
+                    let dateIdx = headers.findIndex(h => h.includes("date") || h.includes("day") || h.includes("dt"));
+                    let latIdx = headers.findIndex(h => h.includes("lat") || h.includes("lati") || h.includes("land"));
+                    let longIdx = headers.findIndex(h => h.includes("long") || h.includes("lon") || h.includes("lng"));
+                    let addrIdx = headers.findIndex(h => h.includes("address") || h.includes("loc") || h.includes("place") || h.includes("site"));
+
+                    if (srIdx === -1) srIdx = 0;
+                    if (timeIdx === -1) timeIdx = 1;
+                    if (dateIdx === -1) dateIdx = 2;
+                    if (latIdx === -1) latIdx = 3;
+                    if (longIdx === -1) longIdx = 4;
+                    if (addrIdx === -1) addrIdx = 5;
+
+                    if (photoQueue.length === 0) {
+                        alert(`Found ${rows.length} rows in Excel. Please upload your photos now, or switch to the new Excel Mode for direct 25-photo pairing!`);
+                    }
+
+                    const mapCount = Math.min(rows.length, photoQueue.length);
+                    for (let i = 0; i < mapCount; i++) {
+                        const r = rows[i];
+                        const item = photoQueue[i];
+                        if (r[latIdx]) {
+                            let latVal = String(r[latIdx]).trim();
+                            if (!latVal.endsWith("°") && !isNaN(parseFloat(latVal))) latVal += "°";
+                            item.customLat = latVal;
+                        }
+                        if (r[longIdx]) {
+                            let longVal = String(r[longIdx]).trim();
+                            if (!longVal.endsWith("°") && !isNaN(parseFloat(longVal))) longVal += "°";
+                            item.customLong = longVal;
+                        }
+                        if (r[dateIdx]) item.customDate = String(r[dateIdx]).trim();
+                        if (r[timeIdx]) {
+                            const tStr = String(r[timeIdx]).trim();
+                            item.customTime = tStr;
+                            item.customAmPm = tStr.toUpperCase().includes("AM") ? "AM" : "PM";
+                        }
+                        if (r[addrIdx]) item.customAddress = String(r[addrIdx]).trim();
+                    }
+
+                    renderQueue();
+                    alert(`Successfully imported Excel data! Linked ${mapCount} photos with Excel rows.`);
+                } catch (err) {
+                    alert("Could not read Excel file: " + err.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            input.value = "";
+        }
+
         // Generate All GPS Photos
         async function generateBatchPhotos() {
             if (photoQueue.length === 0) {
@@ -1631,7 +1751,9 @@ VH4X+MPW, Bardiya, Khaltaka, Khargone, Madhya Pradesh 451001, India</textarea>
                 progressPercent.innerText = pct + "%";
                 progressStatus.innerText = `Geotagging photo ${i + 1} of ${total}: ${item.name}`;
 
-                // Resolve Lat/Long/Time/Date
+                // Resolve Address/Lat/Long/Time/Date
+                const finalAddress = item.customAddress || globalAddress;
+                stageAddress.innerHTML = finalAddress.replace(/\n/g, "<br>");
                 const finalLat = item.customLat || globalLat;
                 const finalLong = item.customLong || globalLong;
                 const finalDateRaw = item.customDate || globalDate;
@@ -1649,13 +1771,24 @@ VH4X+MPW, Bardiya, Khaltaka, Khargone, Madhya Pradesh 451001, India</textarea>
                 stageDate.innerText = finalDate;
                 stageTime.innerText = finalTime;
 
-                // Load image into staging
-                await new Promise((res) => {
-                    stageImg.onload = () => res();
-                    stageImg.onerror = () => res();
+                // Load image into staging safely
+                stageImg.onload = null;
+                stageImg.onerror = null;
+                stageImg.removeAttribute("src");
+
+                await new Promise((resolve) => {
+                    stageImg.onload = () => resolve();
+                    stageImg.onerror = () => resolve();
                     stageImg.src = item.dataUrl;
-                    if (stageImg.complete && stageImg.naturalWidth) res();
                 });
+
+                if (stageImg.decode) {
+                    try {
+                        await stageImg.decode();
+                    } catch (e) {}
+                }
+
+                await new Promise((r) => setTimeout(r, 60));
 
                 // Set Stage Size to exact aspect ratio
                 const origW = item.width;

@@ -56,7 +56,7 @@
             max-width: 1200px;
             margin: 0 auto;
             padding: 24px 8px;
-            display: flex;
+            display: flex;  
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid var(--bg-card-border);
@@ -1030,6 +1030,11 @@
                 <span>Batch Mode</span>
                 <span class="tab-badge">Multi</span>
             </a>
+            <a href="excel.html" class="nav-tab">
+                <span>📊</span>
+                <span>Excel Mode</span>
+                <span class="tab-badge">25 Rows + Img</span>
+            </a>
         </nav>
 
         <div class="badge-pro">
@@ -1038,15 +1043,20 @@
         </div>
     </header>
 
-    <!-- Batch Mode Banner -->
+    <!-- Batch & Excel Mode Banner -->
     <div class="batch-banner">
         <div class="batch-banner-text">
-            <span style="font-size: 18px;">⚡</span>
-            <div><strong>Need to geotag multiple photos?</strong> Process dozens of photos at once with customizable coordinates & 1-click ZIP export in Batch Mode.</div>
+            <span style="font-size: 18px;">📊</span>
+            <div><strong>New: Excel + 25 Photos Auto-Connector!</strong> Upload an Excel file with Sr No, Time, Date, Lat, Long, Address and drop 25 photos to auto-connect Row 1 to Photo 1.</div>
         </div>
-        <a href="batch.html" class="btn-switch-batch">
-            <span>Open Batch Studio →</span>
-        </a>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a href="excel.html" class="btn-switch-batch" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
+                <span>📊 Open Excel Mode →</span>
+            </a>
+            <a href="batch.html" class="btn-switch-batch">
+                <span>⚡ Batch Studio →</span>
+            </a>
+        </div>
     </div>
 
     <!-- Main Workspace -->
