@@ -481,6 +481,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            flex-wrap: wrap;
         }
 
         .strategy-radio {
@@ -660,6 +661,44 @@
             font-size: 13px;
             border-radius: 8px;
             font-family: 'JetBrains Mono', monospace;
+        }
+
+        .gadi-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            background: rgba(6, 182, 212, 0.14);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            color: #38bdf8;
+            font-weight: 700;
+            font-size: 11.5px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+        }
+
+        .gadi-badge.empty {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .unmatched-banner {
+            display: none;
+            margin: 12px 18px;
+            padding: 10px 14px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 10px;
+            font-size: 12px;
+            color: #fbbf24;
+            line-height: 1.5;
+        }
+
+        .unmatched-banner.active {
+            display: block;
         }
 
         .photo-cell {
@@ -1425,8 +1464,8 @@
             <div class="feature-banner-text">
                 <div class="feature-banner-icon">📑</div>
                 <div>
-                    <h4>Direct Excel to 25 Photos Auto-Connector</h4>
-                    <p>Upload your Excel sheet (Sr No, Time with AM/PM, Date, Lat, Long, Address) and drop 25 photos. Row 1 connects with Photo 1 automatically!</p>
+                    <h4>Direct Excel to Photos Auto-Connector (By Gadi Number)</h4>
+                    <p>Upload your Excel sheet (Sr No, Gadi No, Time AM/PM, Date, Lat, Long, Address) and drop your photos. Each photo connects directly by Gadi Number (e.g. MP09AB1001.jpg ➔ Row MP09AB1001) — not by sequence!</p>
                 </div>
             </div>
             <div class="feature-banner-actions">
@@ -1455,7 +1494,7 @@
                 <div class="upload-dropzone" id="excel-dropzone" onclick="document.getElementById('excel-file-input').click()">
                     <div class="dropzone-icon">📗</div>
                     <div class="dropzone-text" id="excel-drop-text">Click or Drag & Drop Excel File (.xlsx, .xls, .csv)</div>
-                    <div class="dropzone-hint">Contains columns: Sr No, Time (AM/PM), Date, Lat, Long, Geotag Address</div>
+                    <div class="dropzone-hint">Columns: Sr No, Gadi No (Vehicle No), Time (AM/PM), Date, Lat, Long, Geotag Address</div>
                 </div>
                 <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" style="display:none;">
 
@@ -1489,6 +1528,10 @@
                         <div class="mapping-field">
                             <label>Sr No Column</label>
                             <select id="map-sr" onchange="applyColumnMapping()"></select>
+                        </div>
+                        <div class="mapping-field">
+                            <label>Gadi No / Vehicle No</label>
+                            <select id="map-gadi" onchange="applyColumnMapping()"></select>
                         </div>
                         <div class="mapping-field">
                             <label>Time Column</label>
@@ -1535,17 +1578,21 @@
                 <div class="pairing-options">
                     <div class="pairing-strategy">
                         <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Matching Mode:</span>
-                        <label class="strategy-radio active" id="mode-num-label">
-                            <input type="radio" name="match_mode" value="num" checked onchange="switchMatchMode('num')">
-                            <span>Image Name Sequence (1.jpg ➔ Row 1, 2.jpg ➔ Row 2)</span>
+                        <label class="strategy-radio active" id="mode-gadi-label">
+                            <input type="radio" name="match_mode" value="gadi" checked onchange="switchMatchMode('gadi')">
+                            <span>🚗 By Gadi Number (Gadi No ➔ Image Name)</span>
+                        </label>
+                        <label class="strategy-radio" id="mode-num-label">
+                            <input type="radio" name="match_mode" value="num" onchange="switchMatchMode('num')">
+                            <span>🔢 By Sr No (1.jpg ➔ Row 1)</span>
                         </label>
                         <label class="strategy-radio" id="mode-seq-label">
                             <input type="radio" name="match_mode" value="seq" onchange="switchMatchMode('seq')">
-                            <span>Upload Drop Order</span>
+                            <span>📋 Upload Drop Order</span>
                         </label>
                     </div>
                     <div style="display:flex; gap:10px;">
-                        <button type="button" class="btn-text" style="color:#34d399;" onclick="sortAndRefreshPairing()">🔢 Sort by Name (1, 2, 3...)</button>
+                        <button type="button" class="btn-text" style="color:#34d399;" onclick="sortAndRefreshPairing()">🔢 Sort Photos</button>
                         <button type="button" class="btn-text" onclick="document.getElementById('photos-file-input').click()">+ Add More</button>
                         <button type="button" class="btn-text danger" onclick="clearPhotosData()">🗑️ Clear</button>
                     </div>
@@ -1581,7 +1628,7 @@
                 <div class="table-toolbar">
                     <div class="table-title">
                         <span>🔗</span>
-                        <span>Row-to-Photo Connection Grid (1st Row ➔ 1st Image)</span>
+                        <span id="table-title-text">Row-to-Photo Connection Grid (Gadi No ➔ Image Name)</span>
                     </div>
                     <div style="display: flex; gap: 10px; align-items:center;">
                         <span style="font-size:11.5px; color:var(--text-muted);" id="pairing-tip">Upload both Excel and photos to view pairing</span>
@@ -1590,26 +1637,29 @@
                     </div>
                 </div>
 
+                <div class="unmatched-banner" id="unmatched-banner"></div>
+
                 <div class="table-scroll">
                     <table class="paired-table" id="paired-table">
                         <thead>
                             <tr>
                                 <th style="width: 60px;">Sr No</th>
+                                <th style="width: 145px;">Gadi No</th>
                                 <th style="width: 220px;">Connected Photo</th>
-                                <th style="width: 100px;">Status</th>
-                                <th style="width: 120px;">Time (AM/PM)</th>
-                                <th style="width: 110px;">Date</th>
-                                <th style="width: 170px;">Lat / Long</th>
+                                <th style="width: 105px;">Status</th>
+                                <th style="width: 115px;">Time (AM/PM)</th>
+                                <th style="width: 105px;">Date</th>
+                                <th style="width: 165px;">Lat / Long</th>
                                 <th>Geotag Address</th>
                                 <th style="width: 110px; text-align: center;">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="paired-tbody">
                             <tr>
-                                <td colspan="8" style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+                                <td colspan="9" style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
                                     <div style="font-size: 28px; margin-bottom: 8px;">📊 ➔ 📷</div>
                                     <div><strong>No data loaded yet</strong></div>
-                                    <div style="font-size: 11.5px; margin-top: 4px;">Upload an Excel file or click "Load Demo 25 Data", then drop your 25 photos to view the paired connection.</div>
+                                    <div style="font-size: 11.5px; margin-top: 4px;">Upload an Excel file or click "Load Demo 25 Data", then drop your photos to connect by Gadi Number.</div>
                                 </td>
                             </tr>
                         </tbody>
@@ -1695,23 +1745,29 @@
                         <input type="text" id="m-sr" placeholder="e.g. 1">
                     </div>
                     <div class="modal-field">
-                        <label>Date (DD/MM/YYYY)</label>
-                        <input type="text" id="m-date" placeholder="e.g. 06/12/2024">
+                        <label>Gadi No / Vehicle No</label>
+                        <input type="text" id="m-gadi" placeholder="e.g. MP09AB1001">
                     </div>
                 </div>
                 <div class="modal-grid-2">
                     <div class="modal-field">
+                        <label>Date (DD/MM/YYYY)</label>
+                        <input type="text" id="m-date" placeholder="e.g. 06/12/2024">
+                    </div>
+                    <div class="modal-field">
                         <label>Time with AM/PM</label>
                         <input type="text" id="m-time" placeholder="e.g. 10:30 AM">
                     </div>
+                </div>
+                <div class="modal-grid-2">
                     <div class="modal-field">
                         <label>Latitude</label>
                         <input type="text" id="m-lat" placeholder="e.g. 21.856876°">
                     </div>
-                </div>
-                <div class="modal-field">
-                    <label>Longitude</label>
-                    <input type="text" id="m-long" placeholder="e.g. 75.1599166°">
+                    <div class="modal-field">
+                        <label>Longitude</label>
+                        <input type="text" id="m-long" placeholder="e.g. 75.1599166°">
+                    </div>
                 </div>
                 <div class="modal-field">
                     <label>Geotag Address</label>
@@ -1764,13 +1820,13 @@
         }
 
         // Global Application State
-        let excelRows = []; // [{ sr: 1, time: "10:30 AM", date: "06/12/24", lat: "21.856876°", long: "75.1599166°", address: "..." }]
+        let excelRows = []; // [{ sr: 1, gadi: "MP09AB1001", time: "10:30 AM", date: "06/12/24", lat: "21.856876°", long: "75.1599166°", address: "..." }]
         let rawHeaders = []; // Raw columns from Excel
         let rawSheetData = []; // Raw rows from sheet
-        let uploadedPhotos = []; // [{ id, name, size, dataUrl, width, height, numIndex }]
+        let uploadedPhotos = []; // [{ id, name, normName, size, dataUrl, width, height, numIndex }]
         let pairedItems = []; // [{ rowData, photo, status }]
         let generatedOutputs = []; // Result cards
-        let currentMatchMode = "num"; // "num" (by filename number like 1.jpg -> 1) or "seq" (drop order)
+        let currentMatchMode = "gadi"; // "gadi" (by Gadi/Vehicle No), "num" (by Sr No), or "seq" (drop order)
 
         // DOM Elements
         const excelDropzone = document.getElementById("excel-dropzone");
@@ -1804,7 +1860,7 @@
         const galleryCount = document.getElementById("gallery-count");
         const resultsGrid = document.getElementById("results-grid");
 
-        // 1. Download Sample Excel Template (25 Realistic Rows)
+        // 1. Download Sample Excel Template (25 Realistic Rows with Gadi No)
         function downloadSampleTemplate() {
             if (typeof XLSX === "undefined") {
                 alert("Excel library is loading, please try again in a moment.");
@@ -1812,37 +1868,38 @@
             }
 
             const sampleRows = [
-                ["Sr No", "Time", "Date", "Latitude", "Longitude", "Geotag Address"],
-                [1, "09:30 AM", "06/12/2024", "21.856876°", "75.1599166°", "Khargone, Madhya Pradesh 451001, India\nVH4X+MPW, Bardiya, Khaltaka"],
-                [2, "09:45 AM", "06/12/2024", "21.857120°", "75.1604500°", "Near Bus Terminal, Khargone, Madhya Pradesh 451001, India"],
-                [3, "10:00 AM", "06/12/2024", "21.858450°", "75.1612000°", "Main Market Sector 1, Khargone, Madhya Pradesh 451001, India"],
-                [4, "10:15 AM", "06/12/2024", "21.859300°", "75.1623500°", "Railway Station Road, Khargone, Madhya Pradesh 451001, India"],
-                [5, "10:30 AM", "06/12/2024", "21.860150°", "75.1634000°", "Government Hospital Area, Khargone, Madhya Pradesh 451001, India"],
-                [6, "10:45 AM", "06/12/2024", "21.861200°", "75.1645000°", "Old Fort Road, Khargone, Madhya Pradesh 451001, India"],
-                [7, "11:00 AM", "06/12/2024", "21.862400°", "75.1656000°", "Civil Lines Colony, Khargone, Madhya Pradesh 451001, India"],
-                [8, "11:15 AM", "06/12/2024", "21.863300°", "75.1668000°", "Industrial Estate Phase 1, Khargone, Madhya Pradesh 451001, India"],
-                [9, "11:30 AM", "06/12/2024", "21.864500°", "75.1679000°", "Kunda River Bridge, Khargone, Madhya Pradesh 451001, India"],
-                [10, "11:45 AM", "06/12/2024", "21.865600°", "75.1689000°", "Ring Road Junction, Khargone, Madhya Pradesh 451001, India"],
-                [11, "12:00 PM", "06/12/2024", "21.866700°", "75.1701000°", "Navgraha Mandir Area, Khargone, Madhya Pradesh 451001, India"],
-                [12, "12:15 PM", "06/12/2024", "21.867800°", "75.1712000°", "Collectorate Campus, Khargone, Madhya Pradesh 451001, India"],
-                [13, "12:30 PM", "06/12/2024", "21.868900°", "75.1724000°", "P.G. College Road, Khargone, Madhya Pradesh 451001, India"],
-                [14, "12:45 PM", "06/12/2024", "21.870100°", "75.1735000°", "Krishi Upaj Mandi, Khargone, Madhya Pradesh 451001, India"],
-                [15, "01:00 PM", "06/12/2024", "21.871200°", "75.1746000°", "bypass Highway Road, Khargone, Madhya Pradesh 451001, India"],
-                [16, "01:15 PM", "06/12/2024", "21.872300°", "75.1757000°", "Gogaon Cross Road, Khargone, Madhya Pradesh 451001, India"],
-                [17, "01:30 PM", "06/12/2024", "21.873400°", "75.1768000°", "Warehouse Complex, Khargone, Madhya Pradesh 451001, India"],
-                [18, "01:45 PM", "06/12/2024", "21.874500°", "75.1779000°", "State Highway 1, Khargone, Madhya Pradesh 451001, India"],
-                [19, "02:00 PM", "06/12/2024", "21.875600°", "75.1790000°", "Sports Complex Ground, Khargone, Madhya Pradesh 451001, India"],
-                [20, "02:15 PM", "06/12/2024", "21.876700°", "75.1802000°", "Power Substation Gate, Khargone, Madhya Pradesh 451001, India"],
-                [21, "02:30 PM", "06/12/2024", "21.877800°", "75.1813000°", "Model School Road, Khargone, Madhya Pradesh 451001, India"],
-                [22, "02:45 PM", "06/12/2024", "21.878900°", "75.1824000°", "Water Filter Plant, Khargone, Madhya Pradesh 451001, India"],
-                [23, "03:00 PM", "06/12/2024", "21.880100°", "75.1835000°", "New RTO Office Road, Khargone, Madhya Pradesh 451001, India"],
-                [24, "03:15 PM", "06/12/2024", "21.881200°", "75.1846000°", "Village Sirwel Road, Khargone, Madhya Pradesh 451001, India"],
-                [25, "03:30 PM", "06/12/2024", "21.882300°", "75.1857000°", "Police Training Ground, Khargone, Madhya Pradesh 451001, India"]
+                ["Sr No", "Gadi No", "Time", "Date", "Latitude", "Longitude", "Geotag Address"],
+                [1, "MP09AB1001", "09:30 AM", "06/12/2024", "21.856876°", "75.1599166°", "Khargone, Madhya Pradesh 451001, India\nVH4X+MPW, Bardiya, Khaltaka"],
+                [2, "MP09AB1002", "09:45 AM", "06/12/2024", "21.857120°", "75.1604500°", "Near Bus Terminal, Khargone, Madhya Pradesh 451001, India"],
+                [3, "MP09AB1003", "10:00 AM", "06/12/2024", "21.858450°", "75.1612000°", "Main Market Sector 1, Khargone, Madhya Pradesh 451001, India"],
+                [4, "MP09AB1004", "10:15 AM", "06/12/2024", "21.859300°", "75.1623500°", "Railway Station Road, Khargone, Madhya Pradesh 451001, India"],
+                [5, "MP09AB1005", "10:30 AM", "06/12/2024", "21.860150°", "75.1634000°", "Government Hospital Area, Khargone, Madhya Pradesh 451001, India"],
+                [6, "MP09AB1006", "10:45 AM", "06/12/2024", "21.861200°", "75.1645000°", "Old Fort Road, Khargone, Madhya Pradesh 451001, India"],
+                [7, "MP09AB1007", "11:00 AM", "06/12/2024", "21.862400°", "75.1656000°", "Civil Lines Colony, Khargone, Madhya Pradesh 451001, India"],
+                [8, "MP09AB1008", "11:15 AM", "06/12/2024", "21.863300°", "75.1668000°", "Industrial Estate Phase 1, Khargone, Madhya Pradesh 451001, India"],
+                [9, "MP09AB1009", "11:30 AM", "06/12/2024", "21.864500°", "75.1679000°", "Kunda River Bridge, Khargone, Madhya Pradesh 451001, India"],
+                [10, "MP09AB1010", "11:45 AM", "06/12/2024", "21.865600°", "75.1689000°", "Ring Road Junction, Khargone, Madhya Pradesh 451001, India"],
+                [11, "MP09AB1011", "12:00 PM", "06/12/2024", "21.866700°", "75.1701000°", "Navgraha Mandir Area, Khargone, Madhya Pradesh 451001, India"],
+                [12, "MP09AB1012", "12:15 PM", "06/12/2024", "21.867800°", "75.1712000°", "Collectorate Campus, Khargone, Madhya Pradesh 451001, India"],
+                [13, "MP09AB1013", "12:30 PM", "06/12/2024", "21.868900°", "75.1724000°", "P.G. College Road, Khargone, Madhya Pradesh 451001, India"],
+                [14, "MP09AB1014", "12:45 PM", "06/12/2024", "21.870100°", "75.1735000°", "Krishi Upaj Mandi, Khargone, Madhya Pradesh 451001, India"],
+                [15, "MP09AB1015", "01:00 PM", "06/12/2024", "21.871200°", "75.1746000°", "Bypass Highway Road, Khargone, Madhya Pradesh 451001, India"],
+                [16, "MP09AB1016", "01:15 PM", "06/12/2024", "21.872300°", "75.1757000°", "Gogaon Cross Road, Khargone, Madhya Pradesh 451001, India"],
+                [17, "MP09AB1017", "01:30 PM", "06/12/2024", "21.873400°", "75.1768000°", "Warehouse Complex, Khargone, Madhya Pradesh 451001, India"],
+                [18, "MP09AB1018", "01:45 PM", "06/12/2024", "21.874500°", "75.1779000°", "State Highway 1, Khargone, Madhya Pradesh 451001, India"],
+                [19, "MP09AB1019", "02:00 PM", "06/12/2024", "21.875600°", "75.1790000°", "Sports Complex Ground, Khargone, Madhya Pradesh 451001, India"],
+                [20, "MP09AB1020", "02:15 PM", "06/12/2024", "21.876700°", "75.1802000°", "Power Substation Gate, Khargone, Madhya Pradesh 451001, India"],
+                [21, "MP09AB1021", "02:30 PM", "06/12/2024", "21.877800°", "75.1813000°", "Model School Road, Khargone, Madhya Pradesh 451001, India"],
+                [22, "MP09AB1022", "02:45 PM", "06/12/2024", "21.878900°", "75.1824000°", "Water Filter Plant, Khargone, Madhya Pradesh 451001, India"],
+                [23, "MP09AB1023", "03:00 PM", "06/12/2024", "21.880100°", "75.1835000°", "New RTO Office Road, Khargone, Madhya Pradesh 451001, India"],
+                [24, "MP09AB1024", "03:15 PM", "06/12/2024", "21.881200°", "75.1846000°", "Village Sirwel Road, Khargone, Madhya Pradesh 451001, India"],
+                [25, "MP09AB1025", "03:30 PM", "06/12/2024", "21.882300°", "75.1857000°", "Police Training Ground, Khargone, Madhya Pradesh 451001, India"]
             ];
 
             const ws = XLSX.utils.aoa_to_sheet(sampleRows);
             ws['!cols'] = [
                 { wch: 8 },  // Sr No
+                { wch: 16 }, // Gadi No
                 { wch: 14 }, // Time
                 { wch: 14 }, // Date
                 { wch: 16 }, // Latitude
@@ -1855,7 +1912,7 @@
             XLSX.writeFile(wb, "GPS_Sample_Template_25_Rows.xlsx");
         }
 
-        // 2. Load Demo Data (Instantly loads 25 pre-formatted rows)
+        // 2. Load Demo Data (Instantly loads 25 pre-formatted rows with Gadi No)
         function loadDemoData() {
             excelRows = [];
             for (let i = 1; i <= 25; i++) {
@@ -1866,9 +1923,11 @@
                 const timeStr = `${String(displayHour).padStart(2, '0')}:${String(min).padStart(2, '0')} ${ampm}`;
                 const latVal = (21.856876 + (i * 0.0011)).toFixed(6) + "°";
                 const longVal = (75.159916 + (i * 0.0011)).toFixed(6) + "°";
+                const gadiVal = `MP09AB${1000 + i}`;
 
                 excelRows.push({
                     sr: i,
+                    gadi: gadiVal,
                     time: timeStr,
                     date: "06/12/24",
                     lat: latVal,
@@ -1885,6 +1944,7 @@
             excelDropzone.classList.add("has-file");
             document.getElementById("excel-drop-text").innerText = "Demo 25 Data Loaded Successfully";
 
+            setMatchModeUI("gadi");
             syncPairing();
         }
 
@@ -1959,10 +2019,17 @@
             reader.readAsArrayBuffer(file);
         }
 
+        // Normalize Vehicle / Gadi No (uppercase, remove spaces/dashes/special chars)
+        function normalizeGadi(str) {
+            if (str === null || str === undefined) return "";
+            return String(str).toUpperCase().replace(/[^A-Z0-9]/g, "");
+        }
+
         // Auto-detect columns intelligently with content-based fallback
         function autoDetectColumns() {
             const colMap = {
                 sr: -1,
+                gadi: -1,
                 time: -1,
                 date: -1,
                 lat: -1,
@@ -1973,7 +2040,9 @@
             // Pass 1: Check header names
             rawHeaders.forEach((h, idx) => {
                 const norm = h.toLowerCase().replace(/[^a-z0-9]/g, "");
-                if (colMap.sr === -1 && (norm.includes("sr") || norm.includes("sno") || norm.includes("serial") || norm.includes("sl") || norm.includes("seq") || norm === "id" || norm === "no")) {
+                if (colMap.gadi === -1 && (norm.includes("gadi") || norm.includes("gaadi") || norm.includes("vehicle") || norm.includes("veh") || norm.includes("truck") || norm.includes("car") || norm.includes("reg") || norm.includes("plate") || norm.includes("vno"))) {
+                    colMap.gadi = idx;
+                } else if (colMap.sr === -1 && (norm.includes("sr") || norm.includes("sno") || norm.includes("serial") || norm.includes("sl") || norm.includes("seq") || norm === "id" || norm === "no")) {
                     colMap.sr = idx;
                 } else if (colMap.time === -1 && (norm.includes("time") || norm.includes("ampm") || norm.includes("hour") || norm.includes("clock"))) {
                     colMap.time = idx;
@@ -1997,8 +2066,12 @@
                 const vals = sampleRows.map(r => String(r[c] || '').trim()).filter(Boolean);
                 if (vals.length === 0) continue;
 
+                // Gadi / Vehicle No check (alphanumeric plate like MP09AB1234, RJ-14-GC-1234)
+                if (colMap.gadi === -1 && vals.some(v => /^[A-Z]{2}[\s\-_]?\d{1,2}[\s\-_]?[A-Z]{0,3}[\s\-_]?\d{1,4}$/i.test(v))) {
+                    colMap.gadi = c;
+                }
                 // Time check
-                if (colMap.time === -1 && vals.some(v => /am|pm/i.test(v) || /^\d{1,2}:\d{2}/.test(v))) {
+                else if (colMap.time === -1 && vals.some(v => /am|pm/i.test(v) || /^\d{1,2}:\d{2}/.test(v))) {
                     colMap.time = c;
                 }
                 // Date check
@@ -2029,20 +2102,33 @@
             if (colMap.address === -1) colMap.address = Math.min(5, totalCols - 1);
 
             document.getElementById("map-sr").value = colMap.sr;
+            document.getElementById("map-gadi").value = colMap.gadi;
             document.getElementById("map-time").value = colMap.time;
             document.getElementById("map-date").value = colMap.date;
             document.getElementById("map-lat").value = colMap.lat;
             document.getElementById("map-long").value = colMap.long;
             document.getElementById("map-address").value = colMap.address;
 
+            // Auto-select Gadi mode if Gadi column detected, else keep/switch sensibly
+            if (colMap.gadi !== -1) {
+                setMatchModeUI("gadi");
+            } else {
+                setMatchModeUI("num");
+            }
+
             applyColumnMapping();
         }
 
         function populateMappingDropdowns(headers) {
-            const selects = ["map-sr", "map-time", "map-date", "map-lat", "map-long", "map-address"];
+            const selects = ["map-sr", "map-gadi", "map-time", "map-date", "map-lat", "map-long", "map-address"];
+            const optionsHtml = headers.map((h, i) => `<option value="${i}">${i + 1}. ${h || ('Col ' + (i + 1))}</option>`).join("");
             selects.forEach(selId => {
                 const el = document.getElementById(selId);
-                el.innerHTML = headers.map((h, i) => `<option value="${i}">${i + 1}. ${h || ('Col ' + (i + 1))}</option>`).join("");
+                if (selId === "map-gadi") {
+                    el.innerHTML = `<option value="-1">-- Not Used --</option>` + optionsHtml;
+                } else {
+                    el.innerHTML = optionsHtml;
+                }
             });
         }
 
@@ -2059,6 +2145,7 @@
             if (rawSheetData.length === 0) return;
 
             const srIdx = parseInt(document.getElementById("map-sr").value);
+            const gadiIdx = parseInt(document.getElementById("map-gadi").value);
             const timeIdx = parseInt(document.getElementById("map-time").value);
             const dateIdx = parseInt(document.getElementById("map-date").value);
             const latIdx = parseInt(document.getElementById("map-lat").value);
@@ -2067,6 +2154,7 @@
 
             excelRows = rawSheetData.map((row, i) => {
                 const rawSr = row[srIdx] !== undefined ? String(row[srIdx]).trim() : String(i + 1);
+                const rawGadi = (gadiIdx >= 0 && row[gadiIdx] !== undefined) ? String(row[gadiIdx]).trim() : "";
                 const rawTime = row[timeIdx] !== undefined ? String(row[timeIdx]).trim() : "12:00 PM";
                 const rawDate = row[dateIdx] !== undefined ? String(row[dateIdx]).trim() : "06/12/24";
                 let rawLat = row[latIdx] !== undefined ? String(row[latIdx]).trim() : "21.856876°";
@@ -2078,6 +2166,7 @@
 
                 return {
                     sr: rawSr || (i + 1),
+                    gadi: rawGadi,
                     time: formatRawTime(rawTime),
                     date: formatRawDate(rawDate),
                     lat: rawLat,
@@ -2086,12 +2175,14 @@
                 };
             });
 
-            // Ensure Excel rows are numerically sorted by Sr No (1, 2, 3... 25)
-            excelRows.sort((a, b) => {
-                const numA = extractNumberFromSr(a.sr, 0);
-                const numB = extractNumberFromSr(b.sr, 0);
-                return numA - numB;
-            });
+            // Only sort by Sr No when in Sr No mode and no Gadi column is active; otherwise preserve sheet order
+            if (currentMatchMode === "num" && gadiIdx === -1) {
+                excelRows.sort((a, b) => {
+                    const numA = extractNumberFromSr(a.sr, 0);
+                    const numB = extractNumberFromSr(b.sr, 0);
+                    return numA - numB;
+                });
+            }
 
             syncPairing();
         }
@@ -2186,10 +2277,10 @@
                 }
             }
 
-            // Automatically sort by filename number (1, 2, 3... 25)
+            // Automatically sort naturally by filename
             sortPhotosByFilenameNumber();
 
-            document.getElementById("photos-drop-text").innerText = `Loaded ${uploadedPhotos.length} Photos (Sorted by Name 1 to ${uploadedPhotos.length})`;
+            document.getElementById("photos-drop-text").innerText = `Loaded ${uploadedPhotos.length} Photos Ready for Matching`;
             photosDropzone.classList.add("has-file");
             photosStatusBadge.innerText = `${uploadedPhotos.length} Photos Active`;
             photosStatusBadge.className = "panel-badge ready";
@@ -2205,13 +2296,16 @@
                     const temp = new Image();
                     temp.onload = () => {
                         const numIdx = extractNumberFromFilename(file.name);
+                        const baseName = file.name.replace(/\.[^/.]+$/, "").trim();
+                        const normName = normalizeGadi(baseName);
 
-                        // If photo with same name or same numIndex already exists, remove it first to avoid stale duplicates
-                        uploadedPhotos = uploadedPhotos.filter(p => p.name !== file.name && (numIdx === null || p.numIndex !== numIdx));
+                        // Remove duplicate only if exact same filename was already uploaded
+                        uploadedPhotos = uploadedPhotos.filter(p => p.name !== file.name);
 
                         uploadedPhotos.push({
                             id: 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
                             name: file.name,
+                            normName: normName,
                             size: formatFileSize(file.size),
                             dataUrl: dataUrl,
                             width: temp.naturalWidth,
@@ -2248,10 +2342,12 @@
 
                             await page.render({ canvasContext: ctx, viewport: viewport }).promise;
                             const pageDataUrl = canvas.toDataURL("image/jpeg", 0.95);
+                            const pageName = `${file.name.replace(/\.pdf$/i, '')}_p${pageNum}.jpg`;
 
                             uploadedPhotos.push({
                                 id: 'pdf_' + Date.now() + '_' + pageNum,
-                                name: `${file.name.replace(/\.pdf$/i, '')}_p${pageNum}.jpg`,
+                                name: pageName,
+                                normName: normalizeGadi(pageName.replace(/\.[^/.]+$/, "")),
                                 size: formatFileSize(pageDataUrl.length * 0.75),
                                 dataUrl: pageDataUrl,
                                 width: canvas.width,
@@ -2278,10 +2374,27 @@
             syncPairing();
         }
 
-        function switchMatchMode(mode) {
+        function setMatchModeUI(mode) {
             currentMatchMode = mode;
-            document.getElementById("mode-seq-label").classList.toggle("active", mode === "seq");
-            document.getElementById("mode-num-label").classList.toggle("active", mode === "num");
+            const gadiLabel = document.getElementById("mode-gadi-label");
+            const numLabel = document.getElementById("mode-num-label");
+            const seqLabel = document.getElementById("mode-seq-label");
+            if (gadiLabel) gadiLabel.classList.toggle("active", mode === "gadi");
+            if (numLabel) numLabel.classList.toggle("active", mode === "num");
+            if (seqLabel) seqLabel.classList.toggle("active", mode === "seq");
+            const radio = document.querySelector(`input[name="match_mode"][value="${mode}"]`);
+            if (radio) radio.checked = true;
+
+            const titleEl = document.getElementById("table-title-text");
+            if (titleEl) {
+                if (mode === "gadi") titleEl.innerText = "Row-to-Photo Connection Grid (Gadi No ➔ Image Name)";
+                else if (mode === "num") titleEl.innerText = "Row-to-Photo Connection Grid (Sr No ➔ Image Name)";
+                else titleEl.innerText = "Row-to-Photo Connection Grid (Sequential Drop Order)";
+            }
+        }
+
+        function switchMatchMode(mode) {
+            setMatchModeUI(mode);
             syncPairing();
         }
 
@@ -2294,7 +2407,7 @@
             syncPairing();
         }
 
-        // 7. Synchronize Pairing (Row 1 ➔ 1.jpg, Row 2 ➔ 2.jpg)
+        // 7. Synchronize Pairing (Gadi No / Sr No / Sequential)
         function syncPairing() {
             const rowCount = excelRows.length;
             const photoCount = uploadedPhotos.length;
@@ -2302,18 +2415,61 @@
             statExcelRows.innerText = rowCount;
             statUploadedPhotos.innerText = photoCount;
 
-            // Generate paired list
             pairedItems = [];
+            const usedPhotoIds = new Set();
 
             if (rowCount > 0) {
                 const assignedPhotos = new Array(rowCount).fill(null);
-                const usedPhotoIds = new Set();
 
-                if (currentMatchMode === "num") {
+                if (currentMatchMode === "gadi") {
+                    // STRICT GADI NUMBER PAIRING (No sequential fallback!)
+                    // Pass 1: Exact normalized match (e.g. MP09AB1001.jpg === MP09AB1001)
+                    excelRows.forEach((row, rowIdx) => {
+                        const gadiNorm = normalizeGadi(row.gadi);
+                        if (!gadiNorm) return;
+                        const matched = uploadedPhotos.find(p => {
+                            const pNorm = p.normName || normalizeGadi(p.name.replace(/\.[^/.]+$/, ""));
+                            return pNorm === gadiNorm && !usedPhotoIds.has(p.id);
+                        });
+                        if (matched) {
+                            assignedPhotos[rowIdx] = matched;
+                            usedPhotoIds.add(matched.id);
+                        }
+                    });
+
+                    // Pass 2: Filename contains full Gadi No (e.g. truck_MP09AB1001_front.jpg)
+                    excelRows.forEach((row, rowIdx) => {
+                        if (assignedPhotos[rowIdx]) return;
+                        const gadiNorm = normalizeGadi(row.gadi);
+                        if (gadiNorm.length < 3) return;
+                        const matched = uploadedPhotos.find(p => {
+                            const pNorm = p.normName || normalizeGadi(p.name.replace(/\.[^/.]+$/, ""));
+                            return pNorm.includes(gadiNorm) && !usedPhotoIds.has(p.id);
+                        });
+                        if (matched) {
+                            assignedPhotos[rowIdx] = matched;
+                            usedPhotoIds.add(matched.id);
+                        }
+                    });
+
+                    // Pass 3: Filename matches trailing 4+ characters of Gadi No (e.g. 1001.jpg -> MP09AB1001)
+                    excelRows.forEach((row, rowIdx) => {
+                        if (assignedPhotos[rowIdx]) return;
+                        const gadiNorm = normalizeGadi(row.gadi);
+                        if (gadiNorm.length < 4) return;
+                        const matched = uploadedPhotos.find(p => {
+                            const pNorm = p.normName || normalizeGadi(p.name.replace(/\.[^/.]+$/, ""));
+                            return pNorm.length >= 4 && (gadiNorm.endsWith(pNorm) || pNorm.endsWith(gadiNorm)) && !usedPhotoIds.has(p.id);
+                        });
+                        if (matched) {
+                            assignedPhotos[rowIdx] = matched;
+                            usedPhotoIds.add(matched.id);
+                        }
+                    });
+                } else if (currentMatchMode === "num") {
                     // PASS 1: Strict match by Number (Row with Sr No 1 strictly matches 1.jpg)
                     excelRows.forEach((row, rowIdx) => {
                         const targetSr = extractNumberFromSr(row.sr, rowIdx);
-                        // Find photo whose filename number strictly matches this row's Sr No
                         const matched = uploadedPhotos.find(p => p.numIndex === targetSr && !usedPhotoIds.has(p.id));
                         if (matched) {
                             assignedPhotos[rowIdx] = matched;
@@ -2321,8 +2477,7 @@
                         }
                     });
 
-                    // PASS 2: For any row that didn't have an exact matching number,
-                    // match remaining unused photos in naturally sorted order
+                    // PASS 2: Fallback for remaining unused photos
                     const unassignedPhotos = uploadedPhotos.filter(p => !usedPhotoIds.has(p.id));
                     let unassignedIdx = 0;
                     excelRows.forEach((row, rowIdx) => {
@@ -2337,6 +2492,7 @@
                     for (let i = 0; i < rowCount; i++) {
                         if (i < photoCount) {
                             assignedPhotos[i] = uploadedPhotos[i];
+                            usedPhotoIds.add(uploadedPhotos[i].id);
                         }
                     }
                 }
@@ -2352,14 +2508,16 @@
                     });
                 }
             } else if (photoCount > 0) {
-                // Only photos, no Excel uploaded yet: rows inherit the photo's filename number
+                // Only photos, no Excel uploaded yet
                 for (let i = 0; i < photoCount; i++) {
                     const p = uploadedPhotos[i];
                     const srNum = p.numIndex !== null ? p.numIndex : (i + 1);
+                    const gadiGuess = p.name.replace(/\.[^/.]+$/, "").trim();
                     pairedItems.push({
                         index: i,
                         rowData: {
                             sr: srNum,
+                            gadi: gadiGuess,
                             time: "12:00 PM",
                             date: "06/12/24",
                             lat: "21.856876°",
@@ -2369,6 +2527,21 @@
                         photo: p,
                         status: "connected"
                     });
+                    usedPhotoIds.add(p.id);
+                }
+            }
+
+            // Show unmatched photos warning in Gadi mode if any uploaded photo did not match any row
+            const unmatchedBanner = document.getElementById("unmatched-banner");
+            const unmatchedPhotos = uploadedPhotos.filter(p => !usedPhotoIds.has(p.id));
+            if (unmatchedBanner) {
+                if (rowCount > 0 && currentMatchMode === "gadi" && unmatchedPhotos.length > 0) {
+                    const namesList = unmatchedPhotos.map(p => `<strong>${p.name}</strong>`).join(", ");
+                    unmatchedBanner.innerHTML = `⚠️ <strong>${unmatchedPhotos.length} photo(s) not connected</strong> because their filename did not match any <strong>Gadi No</strong> in Excel: ${namesList}`;
+                    unmatchedBanner.classList.add("active");
+                } else {
+                    unmatchedBanner.classList.remove("active");
+                    unmatchedBanner.innerHTML = "";
                 }
             }
 
@@ -2381,7 +2554,7 @@
                 btnGenerateMain.disabled = true;
                 btnGenText.innerText = "Generate 0 GPS Photos";
                 document.getElementById("gen-bar-title").innerText = "Ready to Geotag Photos";
-                document.getElementById("gen-bar-desc").innerText = "Upload an Excel sheet and drop 25 photos to begin.";
+                document.getElementById("gen-bar-desc").innerText = "Upload an Excel sheet and drop photos to connect by Gadi Number.";
             } else if (connectedCount === pairedItems.length && pairedItems.length > 0) {
                 statStatusText.innerText = "100% Ready ✓";
                 statStatusText.className = "stat-value ready";
@@ -2395,7 +2568,9 @@
                 btnGenerateMain.disabled = connectedCount === 0;
                 btnGenText.innerText = `Generate ${connectedCount} GPS Photos`;
                 document.getElementById("gen-bar-title").innerText = `Partial Pairing: ${connectedCount} of ${pairedItems.length} Connected`;
-                document.getElementById("gen-bar-desc").innerText = "Drop more photos to connect the remaining rows, or generate the connected ones now.";
+                document.getElementById("gen-bar-desc").innerText = currentMatchMode === "gadi"
+                    ? "Make sure each image filename contains the matching Gadi No from Excel, or click Generate for matched ones."
+                    : "Drop more photos to connect the remaining rows, or generate the connected ones now.";
             }
 
             renderPairedTable();
@@ -2406,23 +2581,36 @@
             if (pairedItems.length === 0) {
                 pairedTbody.innerHTML = `
                     <tr>
-                        <td colspan="8" style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+                        <td colspan="9" style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
                             <div style="font-size: 28px; margin-bottom: 8px;">📊 ➔ 📷</div>
                             <div><strong>No data loaded yet</strong></div>
-                            <div style="font-size: 11.5px; margin-top: 4px;">Upload an Excel file or click "Load Demo 25 Data", then drop your 25 photos to view the paired connection.</div>
+                            <div style="font-size: 11.5px; margin-top: 4px;">Upload an Excel file or click "Load Demo 25 Data", then drop your photos to connect by Gadi Number.</div>
                         </td>
                     </tr>
                 `;
                 return;
             }
 
+            const isSeqMode = currentMatchMode === "seq";
+
             pairedTbody.innerHTML = pairedItems.map((item, idx) => {
                 const r = item.rowData;
                 const p = item.photo;
                 const isConnected = p !== null;
 
-                const numBadge = (isConnected && p.numIndex !== null && p.numIndex !== undefined) ? 
-                    `<span style="background:rgba(16, 185, 129, 0.2); border:1px solid rgba(16, 185, 129, 0.5); color:#34d399; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; font-family:'JetBrains Mono',monospace;">#${p.numIndex}</span>` : '';
+                const gadiCellHtml = r.gadi
+                    ? `<span class="gadi-badge">🚗 ${r.gadi}</span>`
+                    : `<span class="gadi-badge empty">—</span>`;
+
+                const matchTag = (isConnected && currentMatchMode === "gadi" && r.gadi)
+                    ? `<span style="background:rgba(6, 182, 212, 0.2); border:1px solid rgba(6, 182, 212, 0.45); color:#38bdf8; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; font-family:'JetBrains Mono',monospace;">🚗 Match</span>`
+                    : ((isConnected && p.numIndex !== null && p.numIndex !== undefined)
+                        ? `<span style="background:rgba(16, 185, 129, 0.2); border:1px solid rgba(16, 185, 129, 0.5); color:#34d399; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; font-family:'JetBrains Mono',monospace;">#${p.numIndex}</span>`
+                        : '');
+
+                const waitingText = (currentMatchMode === "gadi" && r.gadi)
+                    ? `Waiting for ${r.gadi}.jpg`
+                    : `Waiting for #${r.sr}.jpg`;
 
                 const photoHtml = isConnected ? `
                     <div class="photo-cell">
@@ -2430,7 +2618,7 @@
                         <div class="cell-photo-meta">
                             <div style="display:flex; align-items:center; gap:6px;">
                                 <span class="cell-photo-name" title="${p.name}">${p.name}</span>
-                                ${numBadge}
+                                ${matchTag}
                             </div>
                             <span class="cell-photo-res">${p.width}×${p.height} • ${p.size}</span>
                         </div>
@@ -2439,7 +2627,7 @@
                     <div class="photo-cell">
                         <div class="cell-empty-thumb">📷</div>
                         <div class="cell-photo-meta">
-                            <span style="color:var(--accent-amber); font-weight:600; font-size:11.5px;">Waiting for #${r.sr}.jpg</span>
+                            <span style="color:var(--accent-amber); font-weight:600; font-size:11.5px;">${waitingText}</span>
                             <span class="cell-photo-res">Awaiting image</span>
                         </div>
                     </div>
@@ -2456,6 +2644,7 @@
                         <td>
                             <div class="sr-badge">#${r.sr}</div>
                         </td>
+                        <td>${gadiCellHtml}</td>
                         <td>${photoHtml}</td>
                         <td>${statusHtml}</td>
                         <td style="font-family:'JetBrains Mono', monospace; font-weight:600; color:#38bdf8;">${r.time}</td>
@@ -2468,8 +2657,8 @@
                         </td>
                         <td>
                             <div class="actions-cell">
-                                <button type="button" class="btn-row-action" title="Move Up" onclick="movePhotoUp(${idx})" ${idx === 0 || !isConnected ? 'disabled' : ''}>⬆️</button>
-                                <button type="button" class="btn-row-action" title="Move Down" onclick="movePhotoDown(${idx})" ${idx === pairedItems.length - 1 || !isConnected ? 'disabled' : ''}>⬇️</button>
+                                <button type="button" class="btn-row-action" title="Move Up" onclick="movePhotoUp(${idx})" ${!isSeqMode || idx === 0 || !isConnected ? 'disabled' : ''}>⬆️</button>
+                                <button type="button" class="btn-row-action" title="Move Down" onclick="movePhotoDown(${idx})" ${!isSeqMode || idx === pairedItems.length - 1 || !isConnected ? 'disabled' : ''}>⬇️</button>
                                 <button type="button" class="btn-row-action" title="Edit Row Data" onclick="openEditModal(${idx})">✏️</button>
                                 <button type="button" class="btn-row-action" title="Remove Photo" onclick="detachPhoto(${idx})" ${!isConnected ? 'disabled' : ''}>✕</button>
                             </div>
@@ -2497,8 +2686,9 @@
         }
 
         function detachPhoto(idx) {
-            if (uploadedPhotos[idx]) {
-                uploadedPhotos.splice(idx, 1);
+            const target = pairedItems[idx] && pairedItems[idx].photo;
+            if (target) {
+                uploadedPhotos = uploadedPhotos.filter(p => p.id !== target.id);
                 syncPairing();
             }
         }
@@ -2511,6 +2701,7 @@
             document.getElementById("edit-row-index").value = idx;
             document.getElementById("modal-title").innerText = `✏️ Edit Row #${item.rowData.sr}`;
             document.getElementById("m-sr").value = item.rowData.sr;
+            document.getElementById("m-gadi").value = item.rowData.gadi || "";
             document.getElementById("m-date").value = item.rowData.date;
             document.getElementById("m-time").value = item.rowData.time;
             document.getElementById("m-lat").value = item.rowData.lat;
@@ -2530,6 +2721,7 @@
 
             const targetRow = excelRows[idx] || pairedItems[idx].rowData;
             targetRow.sr = document.getElementById("m-sr").value.trim();
+            targetRow.gadi = document.getElementById("m-gadi").value.trim();
             targetRow.date = document.getElementById("m-date").value.trim();
             targetRow.time = document.getElementById("m-time").value.trim();
             targetRow.lat = document.getElementById("m-lat").value.trim();
@@ -2575,7 +2767,8 @@
                 const pct = Math.round(((i + 1) / total) * 100);
                 progressFill.style.width = pct + "%";
                 progressPercent.innerText = pct + "%";
-                progressStatus.innerText = `Geotagging photo ${i + 1} of ${total} (Row #${item.rowData.sr}: ${item.photo.name})...`;
+                const rowLabel = item.rowData.gadi ? `Gadi ${item.rowData.gadi}` : `Row #${item.rowData.sr}`;
+                progressStatus.innerText = `Geotagging photo ${i + 1} of ${total} (${rowLabel}: ${item.photo.name})...`;
 
                 // Set row metadata into staging element
                 stageAddress.innerHTML = (item.rowData.address || "Khargone, Madhya Pradesh, India").replace(/\n/g, "<br>");
@@ -2631,6 +2824,7 @@
 
                 const resultObj = {
                     sr: item.rowData.sr,
+                    gadi: item.rowData.gadi || "",
                     name: outName,
                     origName: item.photo.name,
                     dataUrl: outDataUrl,
@@ -2658,15 +2852,19 @@
         function appendResultCard(item, index) {
             const card = document.createElement("div");
             card.className = "result-card";
+            const badgeText = item.gadi
+                ? `🚗 ${item.gadi} ➔ ${item.origName}`
+                : `Row #${item.sr} ➔ ${item.origName}`;
             card.innerHTML = `
                 <div class="result-img-box">
                     <img class="result-img" src="${item.dataUrl}" alt="geotagged">
-                    <div class="result-sr-badge">Row #${item.sr} ➔ ${item.origName}</div>
+                    <div class="result-sr-badge">${badgeText}</div>
                     <div class="result-dim-badge">${item.width}×${item.height}</div>
                 </div>
                 <div class="result-body">
                     <div class="result-title" title="${item.name}">${item.origName} (Geotagged)</div>
                     <div class="result-meta">
+                        ${item.gadi ? `🚗 <strong>${item.gadi}</strong><br>` : ''}
                         📍 ${item.lat}, ${item.long}<br>
                         🕒 ${item.date} • ${item.time}
                     </div>
@@ -2751,12 +2949,13 @@
             if (typeof XLSX === "undefined") return;
 
             const reportData = [
-                ["Sr No", "Output Photo Name", "Original Photo", "Time", "Date", "Latitude", "Longitude", "Geotag Address"]
+                ["Sr No", "Gadi No", "Output Photo Name", "Original Photo", "Time", "Date", "Latitude", "Longitude", "Geotag Address"]
             ];
 
             generatedOutputs.forEach(item => {
                 reportData.push([
                     item.sr,
+                    item.gadi || "",
                     item.name,
                     item.origName,
                     item.time,
